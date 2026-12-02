@@ -1,14 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
 
 test('GCTP external links navigation test', async ({ page }) => {
   await page.goto('https://gctp.in/');
   await page.goto('https://gctp.in/chennai-home');
 
-  // Dismiss overlay popup if present
-  const popupClose = page.getByRole('button', { name: '✕' });
-  if (await popupClose.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await popupClose.click();
-  }
+  await closeAwarenessPopup(page);
 
   // Locate and interact with the Vehicle Challan dropdown/menu
   const vehicleChallanBtn = page.getByRole('button', { name: 'Vehicle Challan' });

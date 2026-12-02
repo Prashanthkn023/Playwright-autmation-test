@@ -69,12 +69,11 @@ test('TC_005: City Map navigation, controls, layer interactions, toolbar buttons
 
   // 1. Verify zoom-in and zoom-out work
   await cityMap.clickZoomIn();
+  await expect.poll(async () => await cityMap.getMapZoom(), { timeout: 10000 }).toBeGreaterThan(initialZoom);
   const zoomAfterIn = await cityMap.getMapZoom();
-  expect(zoomAfterIn).toBeGreaterThan(initialZoom);
 
   await cityMap.clickZoomOut();
-  const zoomAfterOut = await cityMap.getMapZoom();
-  expect(zoomAfterOut).toBeLessThan(zoomAfterIn);
+  await expect.poll(async () => await cityMap.getMapZoom(), { timeout: 10000 }).toBeLessThan(zoomAfterIn);
 
   // Restore zoom
   await cityMap.clickZoomIn();

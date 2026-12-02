@@ -219,6 +219,7 @@ test.describe('Tamil Contact Us', () => {
     await expect(page.getByRole('link', { name: tamilContactUsLabels.navigation })).toBeVisible();
 
     // 3. Confirm the Tamil language remains active on the homepage.
+    await contactPage.dismissPopup();
     await page.getByRole('link', { name: tamilContactUsLabels.home }).click();
     await expect(page).toHaveURL(/\/chennai-home$/);
     await expect(page.getByRole('link', { name: tamilContactUsLabels.navigation })).toBeVisible();
