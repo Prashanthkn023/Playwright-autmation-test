@@ -1,0 +1,392 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - banner [ref=e6]:
+      - generic [ref=e8]:
+        - generic [ref=e10]:
+          - img "Nature" [ref=e11]
+          - generic [ref=e12]:
+            - generic [ref=e13]: Greater Chennai Traffic Police
+            - generic [ref=e14]: சென்னை பெருநகர போக்குவரத்து காவல்துறை
+        - generic [ref=e20]:
+          - combobox "Search..." [ref=e21]
+          - group [aria-hidden]
+        - generic [ref=e22]:
+          - text: LOGIN
+          - generic [ref=e25]:
+            - combobox [ref=e26] [cursor=pointer]: English
+            - textbox [aria-hidden]: en
+            - group [aria-hidden]
+          - button "account of current user" [ref=e27] [cursor=pointer]
+          - link "account of current user" [ref=e30] [cursor=pointer]:
+            - /url: https://www.facebook.com/ChennaiTrafficPolice/
+          - link "account of current user" [ref=e32] [cursor=pointer]:
+            - /url: https://www.instagram.com/chennaitrafficpolice/?hl=en
+          - link "account of current user" [ref=e34] [cursor=pointer]:
+            - /url: https://twitter.com/chennaitraffic
+          - link "account of current user" [ref=e36] [cursor=pointer]:
+            - /url: https://www.youtube.com/channel/UCiTcc4YXEGDux20wS7HGR-g
+          - button "notifications" [ref=e38] [cursor=pointer]:
+            - generic [ref=e39]: "0"
+    - navigation [ref=e45]:
+      - list [ref=e46]:
+        - listitem [ref=e47]:
+          - link "Home" [ref=e48] [cursor=pointer]:
+            - /url: /chennai-home
+            - text: Home
+            - link [ref=e49]:
+              - /url: /chennai-Cms
+        - listitem [ref=e52]:
+          - link "About Us" [ref=e53] [cursor=pointer]:
+            - /url: "#"
+            - text: About Us
+            - link [ref=e56]:
+              - /url: /chennai-ctp-Cms
+        - listitem [ref=e59]:
+          - link "City Profile" [ref=e60] [cursor=pointer]:
+            - /url: /city-profile
+            - text: City Profile
+            - link [ref=e61]:
+              - /url: /chennai-cityprofile-Cms
+        - listitem [ref=e64]:
+          - link "City Map" [ref=e65] [cursor=pointer]:
+            - /url: /chennai_map
+        - listitem [ref=e66]:
+          - link "Media" [ref=e67] [cursor=pointer]:
+            - /url: /chennai-media
+            - text: Media
+            - link [ref=e68]:
+              - /url: /chennai-media-Cms
+        - listitem [ref=e71]:
+          - link "News" [ref=e72] [cursor=pointer]:
+            - /url: /chennai-news-updates
+            - text: News
+            - link [ref=e73]:
+              - /url: /chennai-updates-Cms
+        - listitem [ref=e76]:
+          - link "VehicleChallan" [ref=e77] [cursor=pointer]:
+            - /url: "#"
+        - listitem [ref=e81]:
+          - link "TamilNaduPolice" [ref=e82] [cursor=pointer]:
+            - /url: https://www.police.tn.gov.in/citizenportal
+        - listitem [ref=e83]:
+          - link "Contact Us" [ref=e84] [cursor=pointer]:
+            - /url: /chennai-contactus
+            - text: Contact Us
+            - link [ref=e85]:
+              - /url: /chennai-contactus-Cms
+        - listitem [ref=e88]:
+          - link "Supervisor View" [ref=e89] [cursor=pointer]:
+            - /url: /chennai-supervisorview
+  - generic [ref=e91]:
+    - generic [ref=e92]:
+      - banner [ref=e93]:
+        - generic [ref=e95]:
+          - generic [ref=e97]:
+            - img "Nature" [ref=e98]
+            - generic [ref=e99]:
+              - generic [ref=e100]: Greater Chennai Traffic Police
+              - generic [ref=e101]: சென்னை பெருநகர போக்குவரத்து காவல்துறை
+          - generic [ref=e107]:
+            - combobox "Search..." [ref=e108]
+            - group [aria-hidden]
+          - generic [ref=e109]:
+            - text: LOGIN
+            - generic [ref=e112]:
+              - combobox [ref=e113] [cursor=pointer]: English
+              - textbox [aria-hidden]: en
+              - group [aria-hidden]
+            - button "account of current user" [ref=e114] [cursor=pointer]
+            - link "account of current user" [ref=e117] [cursor=pointer]:
+              - /url: https://www.facebook.com/ChennaiTrafficPolice/
+            - link "account of current user" [ref=e119] [cursor=pointer]:
+              - /url: https://www.instagram.com/chennaitrafficpolice/?hl=en
+            - link "account of current user" [ref=e121] [cursor=pointer]:
+              - /url: https://twitter.com/chennaitraffic
+            - link "account of current user" [ref=e123] [cursor=pointer]:
+              - /url: https://www.youtube.com/channel/UCiTcc4YXEGDux20wS7HGR-g
+            - button "notifications" [ref=e125] [cursor=pointer]:
+              - generic [ref=e126]: "0"
+      - navigation [ref=e132]:
+        - list [ref=e133]:
+          - listitem [ref=e134]:
+            - link "Home" [ref=e135] [cursor=pointer]:
+              - /url: /chennai-home
+              - text: Home
+              - link [ref=e136]:
+                - /url: /chennai-Cms
+          - listitem [ref=e139]:
+            - link "About Us" [ref=e140] [cursor=pointer]:
+              - /url: "#"
+              - text: About Us
+              - link [ref=e143]:
+                - /url: /chennai-ctp-Cms
+          - listitem [ref=e146]:
+            - link "City Profile" [ref=e147] [cursor=pointer]:
+              - /url: /city-profile
+              - text: City Profile
+              - link [ref=e148]:
+                - /url: /chennai-cityprofile-Cms
+          - listitem [ref=e151]:
+            - link "City Map" [ref=e152] [cursor=pointer]:
+              - /url: /chennai_map
+          - listitem [ref=e153]:
+            - link "Media" [ref=e154] [cursor=pointer]:
+              - /url: /chennai-media
+              - text: Media
+              - link [ref=e155]:
+                - /url: /chennai-media-Cms
+          - listitem [ref=e158]:
+            - link "News" [ref=e159] [cursor=pointer]:
+              - /url: /chennai-news-updates
+              - text: News
+              - link [ref=e160]:
+                - /url: /chennai-updates-Cms
+          - listitem [ref=e163]:
+            - link "VehicleChallan" [ref=e164] [cursor=pointer]:
+              - /url: "#"
+          - listitem [ref=e168]:
+            - link "TamilNaduPolice" [ref=e169] [cursor=pointer]:
+              - /url: https://www.police.tn.gov.in/citizenportal
+          - listitem [ref=e170]:
+            - link "Contact Us" [ref=e171] [cursor=pointer]:
+              - /url: /chennai-contactus
+              - text: Contact Us
+              - link [ref=e172]:
+                - /url: /chennai-contactus-Cms
+          - listitem [ref=e175]:
+            - link "Supervisor View" [ref=e176] [cursor=pointer]:
+              - /url: /chennai-supervisorview
+    - generic [ref=e177]:
+      - banner [ref=e178]:
+        - tablist "wrapped label tabs example" [ref=e181]:
+          - tab "APPROVAL LIST" [ref=e182] [cursor=pointer]
+          - tab "MASTER CONTENT LIST" [ref=e183] [cursor=pointer]
+          - tab "COMPLAINT LIST" [ref=e184] [cursor=pointer]
+          - tab "FEEDBACK LIST" [ref=e185] [cursor=pointer]
+          - tab "CMS LOGS" [active] [selected] [ref=e186] [cursor=pointer]
+      - tabpanel "CMS LOGS" [ref=e1339]:
+        - generic [ref=e1342]:
+          - generic [ref=e1343]:
+            - generic [ref=e1344]:
+              - generic [ref=e1345]: CMS LOGS
+              - generic "Download Excel" [ref=e1347] [cursor=pointer]
+            - table "customized table" [ref=e1350]:
+              - rowgroup [ref=e1351]:
+                - row [ref=e1352]:
+                  - columnheader "S. No." [ref=e1353]
+                  - columnheader "Tab" [ref=e1354]
+                  - columnheader "Section" [ref=e1355]
+                  - columnheader "Title" [ref=e1356]
+                  - columnheader "Description" [ref=e1357]
+                  - columnheader "Tamil Title" [ref=e1358]
+                  - columnheader "Tamil Description" [ref=e1359]
+                  - columnheader "Image" [ref=e1360]
+                  - columnheader "Action" [ref=e1361]
+                  - columnheader "Created On/Updated On" [ref=e1362]
+                  - columnheader "Approved Date & Time" [ref=e1363]
+                  - columnheader "Created By" [ref=e1364]
+                  - columnheader "Approved By" [ref=e1365]
+              - rowgroup [ref=e1366]:
+                - row [ref=e1367]:
+                  - cell "1" [ref=e1368]
+                  - cell "CITY_PROFILE" [ref=e1369]
+                  - cell "CITY_PROFILE" [ref=e1370]
+                  - cell "TEST" [ref=e1371]
+                  - cell "<p>TEST</p>" [ref=e1373]
+                  - cell "TEST" [ref=e1375]
+                  - cell "<p>Test</p>" [ref=e1377]
+                  - cell [ref=e1379]:
+                    - img [ref=e1381] [cursor=pointer]
+                  - cell "UPDATE" [ref=e1382]
+                  - cell "19-11-2026 15:09:14" [ref=e1383]
+                  - cell "N/A" [ref=e1384]
+                  - cell "N/A" [ref=e1385]
+                  - cell "N/A" [ref=e1386]
+                - row [ref=e1387]:
+                  - cell "2" [ref=e1388]
+                  - cell "CITY_PROFILE" [ref=e1389]
+                  - cell "CITY_PROFILE" [ref=e1390]
+                  - cell "TEST" [ref=e1391]
+                  - cell "<p>TEST</p>" [ref=e1393]
+                  - cell "TEST" [ref=e1395]
+                  - cell "<p>Test</p>" [ref=e1397]
+                  - cell [ref=e1399]:
+                    - img [ref=e1401] [cursor=pointer]
+                  - cell "UPDATE" [ref=e1402]
+                  - cell "19-11-2026 15:09:14" [ref=e1403]
+                  - cell "N/A" [ref=e1404]
+                  - cell "N/A" [ref=e1405]
+                  - cell "N/A" [ref=e1406]
+                - row [ref=e1407]:
+                  - cell "3" [ref=e1408]
+                  - cell "MEDIA" [ref=e1409]
+                  - cell "PHOTOS" [ref=e1410]
+                  - cell "TEST" [ref=e1411]
+                  - cell "<p>TEST</p>" [ref=e1413]
+                  - cell "TEST" [ref=e1415]
+                  - cell "<p>TEST</p>" [ref=e1417]
+                  - cell [ref=e1419]:
+                    - img "Image" [ref=e1421]
+                  - cell "UPDATE" [ref=e1422]
+                  - cell "06-10-2026 15:17:11" [ref=e1423]
+                  - cell "08-10-2026 15:19:53" [ref=e1424]
+                  - cell "N/A" [ref=e1425]
+                  - cell "R blessy" [ref=e1426]
+                - row [ref=e1427]:
+                  - cell "4" [ref=e1428]
+                  - cell "MEDIA" [ref=e1429]
+                  - cell "PHOTOS" [ref=e1430]
+                  - cell "TEST" [ref=e1431]
+                  - cell "<p>TEST</p>" [ref=e1433]
+                  - cell "TEST" [ref=e1435]
+                  - cell "<p>TEST</p>" [ref=e1437]
+                  - cell [ref=e1439]:
+                    - img "Image" [ref=e1441]
+                  - cell "UPDATE" [ref=e1442]
+                  - cell "06-10-2026 15:17:11" [ref=e1443]
+                  - cell "08-10-2026 15:19:53" [ref=e1444]
+                  - cell "N/A" [ref=e1445]
+                  - cell "R blessy" [ref=e1446]
+                - row [ref=e1447]:
+                  - cell "5" [ref=e1448]
+                  - cell "MEDIA" [ref=e1449]
+                  - cell "PHOTOS" [ref=e1450]
+                  - cell "TEST" [ref=e1451]
+                  - cell "<p>TEST</p>" [ref=e1453]
+                  - cell "TEST" [ref=e1455]
+                  - cell "<p>TEST</p>" [ref=e1457]
+                  - cell [ref=e1459]:
+                    - img "Image" [ref=e1461]
+                  - cell "UPDATE" [ref=e1462]
+                  - cell "06-10-2026 15:17:11" [ref=e1463]
+                  - cell "08-10-2026 15:19:53" [ref=e1464]
+                  - cell "N/A" [ref=e1465]
+                  - cell "R blessy" [ref=e1466]
+                - row [ref=e1467]:
+                  - cell "6" [ref=e1468]
+                  - cell "MEDIA" [ref=e1469]
+                  - cell "PHOTOS" [ref=e1470]
+                  - cell "TEST" [ref=e1471]
+                  - cell "TEST" [ref=e1473]
+                  - cell "TEST" [ref=e1475]
+                  - cell "TEST" [ref=e1477]
+                  - cell [ref=e1479]:
+                    - img "Image" [ref=e1481]
+                  - cell "DELETE" [ref=e1482]
+                  - cell "06-10-2026 15:17:11" [ref=e1483]
+                  - cell "08-10-2026 15:19:53" [ref=e1484]
+                  - cell "N/A" [ref=e1485]
+                  - cell "R blessy" [ref=e1486]
+                - row [ref=e1487]:
+                  - cell "7" [ref=e1488]
+                  - cell "MEDIA" [ref=e1489]
+                  - cell "PHOTOS" [ref=e1490]
+                  - cell "Pending E-Challan Fine VerificationSS" [ref=e1491]
+                  - cell "<p></p>" [ref=e1493]
+                  - cell "நிலுவையிலுள்ள மின்னணு அபராத (E-Challan) ...Read More" [ref=e1495]
+                  - cell "<p>நிலுவையிலுள்ள&nbsp;E-Challan&nbsp;அபர...Read More" [ref=e1497]
+                  - cell [ref=e1499]:
+                    - img [ref=e1501] [cursor=pointer]
+                  - cell "UPDATE" [ref=e1502]
+                  - cell "18-09-2026 14:29:04" [ref=e1503]
+                  - cell "08-10-2026 15:39:45" [ref=e1504]
+                  - cell "N/A" [ref=e1505]
+                  - cell "R blessy" [ref=e1506]
+                - row [ref=e1507]:
+                  - cell "8" [ref=e1508]
+                  - cell "MEDIA" [ref=e1509]
+                  - cell "PHOTOS" [ref=e1510]
+                  - cell "Pending E-Challan Fine VerificationSS" [ref=e1511]
+                  - cell "<p></p>" [ref=e1513]
+                  - cell "நிலுவையிலுள்ள மின்னணு அபராத (E-Challan) ...Read More" [ref=e1515]
+                  - cell "<p>நிலுவையிலுள்ள&nbsp;E-Challan&nbsp;அபர...Read More" [ref=e1517]
+                  - cell [ref=e1519]:
+                    - img [ref=e1521] [cursor=pointer]
+                  - cell "UPDATE" [ref=e1522]
+                  - cell "18-09-2026 14:29:04" [ref=e1523]
+                  - cell "08-10-2026 15:39:45" [ref=e1524]
+                  - cell "N/A" [ref=e1525]
+                  - cell "R blessy" [ref=e1526]
+                - row [ref=e1527]:
+                  - cell "9" [ref=e1528]
+                  - cell "MEDIA" [ref=e1529]
+                  - cell "PHOTOS" [ref=e1530]
+                  - cell "Pending E-Challan Fine VerificationSS" [ref=e1531]
+                  - cell "<p></p>" [ref=e1533]
+                  - cell "நிலுவையிலுள்ள மின்னணு அபராத (E-Challan) ...Read More" [ref=e1535]
+                  - cell "<p>நிலுவையிலுள்ள&nbsp;E-Challan&nbsp;அபர...Read More" [ref=e1537]
+                  - cell [ref=e1539]:
+                    - img [ref=e1541] [cursor=pointer]
+                  - cell "UPDATE" [ref=e1542]
+                  - cell "18-09-2026 14:29:04" [ref=e1543]
+                  - cell "08-10-2026 15:39:45" [ref=e1544]
+                  - cell "N/A" [ref=e1545]
+                  - cell "R blessy" [ref=e1546]
+                - row [ref=e1547]:
+                  - cell "10" [ref=e1548]
+                  - cell "MEDIA" [ref=e1549]
+                  - cell "PHOTOS" [ref=e1550]
+                  - cell "Pending E-Challan Fine VerificationSS" [ref=e1551]
+                  - cell "<p></p>" [ref=e1553]
+                  - cell "நிலுவையிலுள்ள மின்னணு அபராத (E-Challan) ...Read More" [ref=e1555]
+                  - cell "<p>நிலுவையிலுள்ள&nbsp;E-Challan&nbsp;அபர...Read More" [ref=e1557]
+                  - cell [ref=e1559]:
+                    - img [ref=e1561] [cursor=pointer]
+                  - cell "UPDATE" [ref=e1562]
+                  - cell "18-09-2026 14:29:04" [ref=e1563]
+                  - cell "08-10-2026 15:39:45" [ref=e1564]
+                  - cell "N/A" [ref=e1565]
+                  - cell "R blessy" [ref=e1566]
+            - generic [ref=e1568]:
+              - paragraph [ref=e1569]: "Rows per page:"
+              - generic [ref=e1570]:
+                - 'combobox "Rows per page: 10" [ref=e1571] [cursor=pointer]': "10"
+                - textbox [aria-hidden]: "10"
+              - paragraph [ref=e1572]: 1–10 of 5620
+              - generic [ref=e1573]:
+                - button "Go to previous page" [disabled]
+                - button "Go to next page" [ref=e1574] [cursor=pointer]
+          - generic [ref=e1577]:
+            - button "Scroll important links left" [ref=e1578] [cursor=pointer]
+            - generic [ref=e1582]:
+              - link "Tamilnadu Police Citizen Portal Tamilnadu Police Citizen Portal" [ref=e1585] [cursor=pointer]:
+                - /url: https://www.police.tn.gov.in/citizenportal
+                - generic [ref=e1586]:
+                  - img "Tamilnadu Police Citizen Portal" [ref=e1588]
+                  - generic [ref=e1589]: Tamilnadu Police Citizen Portal
+              - link "Parivahan Parivahan" [ref=e1595] [cursor=pointer]:
+                - /url: https://parivahan.gov.in/
+                - generic [ref=e1596]:
+                  - img "Parivahan" [ref=e1598]
+                  - generic [ref=e1599]: Parivahan
+              - link "TN Govt Web TN Govt Web" [ref=e1605] [cursor=pointer]:
+                - /url: https://www.tn.gov.in/
+                - generic [ref=e1606]:
+                  - img "TN Govt Web" [ref=e1608]
+                  - generic [ref=e1609]: TN Govt Web
+              - link "TNRTO TNRTO" [ref=e1615] [cursor=pointer]:
+                - /url: https://tnsta.gov.in/
+                - generic [ref=e1616]:
+                  - img "TNRTO" [ref=e1618]
+                  - generic [ref=e1619]: TNRTO
+            - button "Scroll important links right" [ref=e1623] [cursor=pointer]
+          - generic [ref=e1626]:
+            - generic [ref=e1627]:
+              - link "Feedback" [ref=e1629] [cursor=pointer]:
+                - /url: /chennai-feedback
+              - link "Site Map" [ref=e1631] [cursor=pointer]:
+                - /url: /chennai-sitemap
+              - link "Privacy Policy" [ref=e1633] [cursor=pointer]:
+                - /url: /chennai-PRIVACYPOLICY
+              - link "Complaints" [ref=e1635] [cursor=pointer]:
+                - /url: /chennai-complaints
+              - link "FAQ'S" [ref=e1637] [cursor=pointer]:
+                - /url: /chennai-FAQs
+            - generic [ref=e1638]:
+              - generic [ref=e1639]:
+                - generic [ref=e1640]: "Website Content developed, Managed and Content owned by: Greater Chennai Traffic Police, Chennai"
+                - generic [ref=e1641]: "Designed, Developed and Hosted by: L&T Technology Services (LTTS)Last Updated: 30-11-2026 14:57:06 Best Viewed: Google Chrome, Firefox"
+                - generic [ref=e1642]: "Version : Fusion V1.2"
+              - generic [ref=e1643]:
+                - paragraph [ref=e1644]: "Number Of Visitors : 34740"
+                - img "Group Icon" [ref=e1646]

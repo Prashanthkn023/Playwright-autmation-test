@@ -9,11 +9,6 @@ export const CONFIG = {
   CMS_NEWS_URL: 'https://cms.gctp.in/chennai-news-updates-Cms',
   SEARCH_URL: 'https://gctp.in/chennai-home',
 
-  CREDENTIALS: {
-    username: process.env.CMS_USERNAME || '',
-    password: process.env.CMS_PASSWORD || '',
-  },
-
   LIMITS: {
     mobileMinDigits: 10,
     mobileMaxDigits: 10,

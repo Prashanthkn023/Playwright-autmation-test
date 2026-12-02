@@ -3,6 +3,8 @@ import { loginToConfiguredCms, hasCmsSession, isLoginFormVisible } from '../util
 import fs from 'fs';
 import path from 'path';
 
+setup.use({ trace: 'off', video: 'off', screenshot: 'off' });
+
 const cmsUrl = process.env.CMS_BASE_URL || 'https://cms.gctp.in/';
 const finalAuthFile = 'playwright/.auth/cms-state.json';
 const tempAuthFile = 'playwright/.auth/temp-cms-state.json';

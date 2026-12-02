@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures/baseTest';
 import { CONFIG } from './testData';
-import { loginToCms } from '../utils/cmsLogin';
+import { loginToCms, getCredentials } from '../utils/cmsLogin';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
 import path from 'path';
 
@@ -15,7 +15,7 @@ test.describe('Negative Testing Suite', () => {
       await closeAwarenessPopup(page);
 
       await page.locator('input[type="email"], input[name="username"]').first().fill('invalid_user_xyz@gctp.in');
-      await page.locator('input[type="password"]').first().fill(CONFIG.CREDENTIALS.password || 'WrongPassword123');
+      await page.locator('input[type="password"]').first().fill('WrongPassword123');
 
       const responsePromise = page.waitForResponse(
         r => r.url().includes('/api/fusion-configuration-service/users/login'),
@@ -38,7 +38,7 @@ test.describe('Negative Testing Suite', () => {
       await page.goto('https://cms.gctp.in/chennai-home', { waitUntil: 'domcontentloaded' });
       await closeAwarenessPopup(page);
 
-      await page.locator('input[type="email"], input[name="username"]').first().fill(CONFIG.CREDENTIALS.username || 'admin@gctp.in');
+      await page.locator('input[type="email"], input[name="username"]').first().fill('admin@gctp.in');
       await page.locator('input[type="password"]').first().fill('IncorrectPassword!999');
 
       const responsePromise = page.waitForResponse(
@@ -239,7 +239,8 @@ test.describe('Negative Testing Suite', () => {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
       await page.goto(CONFIG.CMS_MEDIA_URL, { waitUntil: 'domcontentloaded' });
-      await loginToCms(page, CONFIG.CMS_URL, CONFIG.CREDENTIALS.username, CONFIG.CREDENTIALS.password);
+      const { username, password } = getCredentials();
+      await loginToCms(page, CONFIG.CMS_URL, username, password);
       // Verify validation when invalid video URL is entered
       const urlInput = page.locator('input[name*="url" i], input[placeholder*="url" i]').first();
       if (await urlInput.isVisible().catch(() => false)) {
@@ -259,7 +260,8 @@ test.describe('Negative Testing Suite', () => {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
       await page.goto(CONFIG.CMS_NEWS_URL, { waitUntil: 'domcontentloaded' });
-      await loginToCms(page, CONFIG.CMS_URL, CONFIG.CREDENTIALS.username, CONFIG.CREDENTIALS.password);
+      const { username, password } = getCredentials();
+      await loginToCms(page, CONFIG.CMS_URL, username, password);
 
       const saveBtn = page.getByRole('button', { name: /save|publish|submit/i }).first();
       if (await saveBtn.isVisible().catch(() => false)) {

@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { CmsLoginPage } from '../pages/CmsLoginPage';
 
+test.use({ trace: 'off', video: 'off', screenshot: 'off' });
+
 test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
 
   test.describe('Login Corner Cases', () => {

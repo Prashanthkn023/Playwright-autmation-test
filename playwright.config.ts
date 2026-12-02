@@ -2,6 +2,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
 
+const isCI = process.env.CI === 'true' || Boolean(process.env.JENKINS_URL) || Boolean(process.env.BUILD_NUMBER);
+const isSensitiveCI = process.env.SENSITIVE_CI === 'true';
+
 export default defineConfig({
   testDir: './tests',
 
@@ -69,9 +72,9 @@ export default defineConfig({
     headless: process.env.HEADLESS?.toLowerCase() !== 'false',
 
     // Failure artifacts
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    trace: 'retain-on-failure',
+    screenshot: isSensitiveCI ? 'off' : 'only-on-failure',
+    video: (isCI || isSensitiveCI) ? 'off' : 'retain-on-failure',
+    trace: (isCI || isSensitiveCI) ? 'off' : 'retain-on-failure',
 
     // Timeouts
     actionTimeout: 60000,
@@ -99,7 +102,11 @@ export default defineConfig({
   projects: [
     {
       name: 'setup',
-      testMatch: /auth\.setup\.ts/,
+      testMatch: /(?:^|[\\/])auth\.setup\.ts$/,
+    },
+    {
+      name: 'supervisor-setup',
+      testMatch: /(?:^|[\\/])supervisor\.auth\.setup\.ts$/,
     },
     {
       name: 'cms-tests',
@@ -112,8 +119,18 @@ export default defineConfig({
       },
     },
     {
+      name: 'supervisor-tests',
+      testMatch: /supervisorview[\\/]supervisor-(dashboard|extended-dashboard)\.spec\.ts$/,
+      dependencies: ['supervisor-setup'],
+      use: {
+        ...devices['Desktop Chrome'],
+        bypassCSP: true,
+        storageState: 'playwright/.auth/supervisor-state.json',
+      },
+    },
+    {
       name: 'chromium',
-      testIgnore: /(?:cms-vs-website-comparison[\\/].*\.spec\.ts|cms-abt-tamil[\\/].*\.spec\.ts|auth\.setup\.ts)/,
+      testIgnore: /(?:cms-vs-website-comparison[\\/].*\.spec\.ts|cms-abt-tamil[\\/].*\.spec\.ts|auth\.setup\.ts|supervisor\.auth\.setup\.ts|supervisor-dashboard\.spec\.ts|supervisor-extended-dashboard\.spec\.ts)/,
       use: {
         ...devices['Desktop Chrome'],
         bypassCSP: true,

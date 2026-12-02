@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import type { TestResult } from './excelReportGenerator';
+import { Logger } from './Logger';
 
 export interface AiTestSummary {
   overallSummary: string;
@@ -76,7 +77,8 @@ function extractJson(text: string): AiTestSummary {
 }
 
 function buildPrompt(testResults: TestResult[]): string {
-  const input = testResults.map(test => ({
+  const sanitizedResults = Logger.redact(testResults);
+  const input = sanitizedResults.map((test: TestResult) => ({
     testId: test.testId,
     title: test.title,
     module: test.module,

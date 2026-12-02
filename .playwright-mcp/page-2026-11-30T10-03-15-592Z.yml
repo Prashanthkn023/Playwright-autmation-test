@@ -1,0 +1,242 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - banner [ref=e6]:
+      - generic [ref=e8]:
+        - generic [ref=e10]:
+          - img "Nature" [ref=e11]
+          - generic [ref=e12]:
+            - generic [ref=e13]: Greater Chennai Traffic Police
+            - generic [ref=e14]: சென்னை பெருநகர போக்குவரத்து காவல்துறை
+        - generic [ref=e20]:
+          - combobox "Search..." [ref=e21]
+          - group [aria-hidden]
+        - generic [ref=e22]:
+          - text: LOGIN
+          - generic [ref=e25]:
+            - combobox [ref=e26] [cursor=pointer]: English
+            - textbox [aria-hidden]: en
+            - group [aria-hidden]
+          - button "account of current user" [ref=e27] [cursor=pointer]
+          - link "account of current user" [ref=e30] [cursor=pointer]:
+            - /url: https://www.facebook.com/ChennaiTrafficPolice/
+          - link "account of current user" [ref=e32] [cursor=pointer]:
+            - /url: https://www.instagram.com/chennaitrafficpolice/?hl=en
+          - link "account of current user" [ref=e34] [cursor=pointer]:
+            - /url: https://twitter.com/chennaitraffic
+          - link "account of current user" [ref=e36] [cursor=pointer]:
+            - /url: https://www.youtube.com/channel/UCiTcc4YXEGDux20wS7HGR-g
+          - button "notifications" [ref=e38] [cursor=pointer]:
+            - generic [ref=e39]: "0"
+    - navigation [ref=e45]:
+      - list [ref=e46]:
+        - listitem [ref=e47]:
+          - link "Home" [ref=e48] [cursor=pointer]:
+            - /url: /chennai-home
+            - text: Home
+            - link [ref=e49]:
+              - /url: /chennai-Cms
+        - listitem [ref=e52]:
+          - link "About Us" [ref=e53] [cursor=pointer]:
+            - /url: "#"
+            - text: About Us
+            - link [ref=e56]:
+              - /url: /chennai-ctp-Cms
+        - listitem [ref=e59]:
+          - link "City Profile" [ref=e60] [cursor=pointer]:
+            - /url: /city-profile
+            - text: City Profile
+            - link [ref=e61]:
+              - /url: /chennai-cityprofile-Cms
+        - listitem [ref=e64]:
+          - link "City Map" [ref=e65] [cursor=pointer]:
+            - /url: /chennai_map
+        - listitem [ref=e66]:
+          - link "Media" [ref=e67] [cursor=pointer]:
+            - /url: /chennai-media
+            - text: Media
+            - link [ref=e68]:
+              - /url: /chennai-media-Cms
+        - listitem [ref=e71]:
+          - link "News" [ref=e72] [cursor=pointer]:
+            - /url: /chennai-news-updates
+            - text: News
+            - link [ref=e73]:
+              - /url: /chennai-updates-Cms
+        - listitem [ref=e76]:
+          - link "VehicleChallan" [ref=e77] [cursor=pointer]:
+            - /url: "#"
+        - listitem [ref=e81]:
+          - link "TamilNaduPolice" [ref=e82] [cursor=pointer]:
+            - /url: https://www.police.tn.gov.in/citizenportal
+        - listitem [ref=e83]:
+          - link "Contact Us" [ref=e84] [cursor=pointer]:
+            - /url: /chennai-contactus
+            - text: Contact Us
+            - link [ref=e85]:
+              - /url: /chennai-contactus-Cms
+        - listitem [ref=e88]:
+          - link "Supervisor View" [ref=e89] [cursor=pointer]:
+            - /url: /chennai-supervisorview
+  - generic [ref=e91]:
+    - generic [ref=e92]:
+      - banner [ref=e93]:
+        - generic [ref=e95]:
+          - generic [ref=e97]:
+            - img "Nature" [ref=e98]
+            - generic [ref=e99]:
+              - generic [ref=e100]: Greater Chennai Traffic Police
+              - generic [ref=e101]: சென்னை பெருநகர போக்குவரத்து காவல்துறை
+          - generic [ref=e107]:
+            - combobox "Search..." [ref=e108]
+            - group [aria-hidden]
+          - generic [ref=e109]:
+            - text: LOGIN
+            - generic [ref=e112]:
+              - combobox [ref=e113] [cursor=pointer]: English
+              - textbox [aria-hidden]: en
+              - group [aria-hidden]
+            - button "account of current user" [ref=e114] [cursor=pointer]
+            - link "account of current user" [ref=e117] [cursor=pointer]:
+              - /url: https://www.facebook.com/ChennaiTrafficPolice/
+            - link "account of current user" [ref=e119] [cursor=pointer]:
+              - /url: https://www.instagram.com/chennaitrafficpolice/?hl=en
+            - link "account of current user" [ref=e121] [cursor=pointer]:
+              - /url: https://twitter.com/chennaitraffic
+            - link "account of current user" [ref=e123] [cursor=pointer]:
+              - /url: https://www.youtube.com/channel/UCiTcc4YXEGDux20wS7HGR-g
+            - button "notifications" [ref=e125] [cursor=pointer]:
+              - generic [ref=e126]: "0"
+      - navigation [ref=e132]:
+        - list [ref=e133]:
+          - listitem [ref=e134]:
+            - link "Home" [ref=e135] [cursor=pointer]:
+              - /url: /chennai-home
+              - text: Home
+              - link [ref=e136]:
+                - /url: /chennai-Cms
+          - listitem [ref=e139]:
+            - link "About Us" [ref=e140] [cursor=pointer]:
+              - /url: "#"
+              - text: About Us
+              - link [ref=e143]:
+                - /url: /chennai-ctp-Cms
+          - listitem [ref=e146]:
+            - link "City Profile" [ref=e147] [cursor=pointer]:
+              - /url: /city-profile
+              - text: City Profile
+              - link [ref=e148]:
+                - /url: /chennai-cityprofile-Cms
+          - listitem [ref=e151]:
+            - link "City Map" [ref=e152] [cursor=pointer]:
+              - /url: /chennai_map
+          - listitem [ref=e153]:
+            - link "Media" [ref=e154] [cursor=pointer]:
+              - /url: /chennai-media
+              - text: Media
+              - link [ref=e155]:
+                - /url: /chennai-media-Cms
+          - listitem [ref=e158]:
+            - link "News" [ref=e159] [cursor=pointer]:
+              - /url: /chennai-news-updates
+              - text: News
+              - link [ref=e160]:
+                - /url: /chennai-updates-Cms
+          - listitem [ref=e163]:
+            - link "VehicleChallan" [ref=e164] [cursor=pointer]:
+              - /url: "#"
+          - listitem [ref=e168]:
+            - link "TamilNaduPolice" [ref=e169] [cursor=pointer]:
+              - /url: https://www.police.tn.gov.in/citizenportal
+          - listitem [ref=e170]:
+            - link "Contact Us" [ref=e171] [cursor=pointer]:
+              - /url: /chennai-contactus
+              - text: Contact Us
+              - link [ref=e172]:
+                - /url: /chennai-contactus-Cms
+          - listitem [ref=e175]:
+            - link "Supervisor View" [ref=e176] [cursor=pointer]:
+              - /url: /chennai-supervisorview
+    - generic [ref=e177]:
+      - banner [ref=e178]:
+        - tablist "wrapped label tabs example" [ref=e181]:
+          - tab "APPROVAL LIST" [ref=e182] [cursor=pointer]
+          - tab "MASTER CONTENT LIST" [ref=e183] [cursor=pointer]
+          - tab "COMPLAINT LIST" [active] [selected] [ref=e184] [cursor=pointer]
+          - tab "FEEDBACK LIST" [ref=e185] [cursor=pointer]
+          - tab "CMS LOGS" [ref=e186] [cursor=pointer]
+      - tabpanel "COMPLAINT LIST" [ref=e937]:
+        - generic [ref=e940]:
+          - generic [ref=e943]:
+            - generic [ref=e944]:
+              - generic [ref=e945]: COMPLAINTS LIST
+              - generic "Download Excel" [ref=e946]
+            - table "customized table" [ref=e949]:
+              - rowgroup [ref=e950]:
+                - row [ref=e951]:
+                  - columnheader "S. No." [ref=e952]
+                  - columnheader "Complaint Provided By" [ref=e953]
+                  - columnheader "Submitted Date & Time" [ref=e954]
+                  - columnheader "Category" [ref=e955]
+                  - columnheader "Description" [ref=e956]
+                  - columnheader "Contact Information" [ref=e957]
+              - rowgroup [ref=e958]:
+                - row [ref=e959]:
+                  - cell [ref=e960]:
+                    - generic [ref=e962]:
+                      - img "GCTP Logo" [ref=e963]
+                      - generic [ref=e964]:
+                        - progressbar [ref=e965]
+                        - progressbar [ref=e968]
+            - generic [ref=e972]:
+              - paragraph [ref=e973]: "Rows per page:"
+              - generic [ref=e974]:
+                - 'combobox "Rows per page: 10" [ref=e975] [cursor=pointer]': "10"
+                - textbox [aria-hidden]: "10"
+              - paragraph [ref=e976]: 0–0 of 0
+              - generic [ref=e977]:
+                - button "Go to previous page" [disabled]
+                - button "Go to next page" [disabled]
+          - generic [ref=e978]:
+            - button "Scroll important links left" [ref=e979] [cursor=pointer]
+            - generic [ref=e983]:
+              - link "Tamilnadu Police Citizen Portal Tamilnadu Police Citizen Portal" [ref=e986] [cursor=pointer]:
+                - /url: https://www.police.tn.gov.in/citizenportal
+                - generic [ref=e987]:
+                  - img "Tamilnadu Police Citizen Portal" [ref=e989]
+                  - generic [ref=e990]: Tamilnadu Police Citizen Portal
+              - link "Parivahan Parivahan" [ref=e996] [cursor=pointer]:
+                - /url: https://parivahan.gov.in/
+                - generic [ref=e997]:
+                  - img "Parivahan" [ref=e999]
+                  - generic [ref=e1000]: Parivahan
+              - link "TN Govt Web TN Govt Web" [ref=e1006] [cursor=pointer]:
+                - /url: https://www.tn.gov.in/
+                - generic [ref=e1007]:
+                  - img "TN Govt Web" [ref=e1009]
+                  - generic [ref=e1010]: TN Govt Web
+              - link "TNRTO TNRTO" [ref=e1016] [cursor=pointer]:
+                - /url: https://tnsta.gov.in/
+                - generic [ref=e1017]:
+                  - img "TNRTO" [ref=e1019]
+                  - generic [ref=e1020]: TNRTO
+            - button "Scroll important links right" [ref=e1024] [cursor=pointer]
+          - generic [ref=e1027]:
+            - generic [ref=e1028]:
+              - link "Feedback" [ref=e1030] [cursor=pointer]:
+                - /url: /chennai-feedback
+              - link "Site Map" [ref=e1032] [cursor=pointer]:
+                - /url: /chennai-sitemap
+              - link "Privacy Policy" [ref=e1034] [cursor=pointer]:
+                - /url: /chennai-PRIVACYPOLICY
+              - link "Complaints" [ref=e1036] [cursor=pointer]:
+                - /url: /chennai-complaints
+              - link "FAQ'S" [ref=e1038] [cursor=pointer]:
+                - /url: /chennai-FAQs
+            - generic [ref=e1039]:
+              - generic [ref=e1040]:
+                - generic [ref=e1041]: "Website Content developed, Managed and Content owned by: Greater Chennai Traffic Police, Chennai"
+                - generic [ref=e1042]: "Designed, Developed and Hosted by: L&T Technology Services (LTTS)Last Updated: 30-11-2026 14:57:06 Best Viewed: Google Chrome, Firefox"
+                - generic [ref=e1043]: "Version : Fusion V1.2"
+              - generic [ref=e1044]:
+                - paragraph [ref=e1045]: "Number Of Visitors : 34740"
+                - img "Group Icon" [ref=e1047]

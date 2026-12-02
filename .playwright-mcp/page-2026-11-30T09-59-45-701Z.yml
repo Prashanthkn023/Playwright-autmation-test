@@ -1,0 +1,268 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - banner [ref=e6]:
+      - generic [ref=e8]:
+        - generic [ref=e10]:
+          - img "Nature" [ref=e11]
+          - generic [ref=e12]:
+            - generic [ref=e13]: Greater Chennai Traffic Police
+            - generic [ref=e14]: சென்னை பெருநகர போக்குவரத்து காவல்துறை
+        - generic [ref=e20]:
+          - combobox "Search..." [ref=e21]
+          - group [aria-hidden]
+        - generic [ref=e22]:
+          - text: LOGIN
+          - generic [ref=e25]:
+            - combobox [ref=e26] [cursor=pointer]: English
+            - textbox [aria-hidden]: en
+            - group [aria-hidden]
+          - button "account of current user" [ref=e27] [cursor=pointer]
+          - link "account of current user" [ref=e30] [cursor=pointer]:
+            - /url: https://www.facebook.com/ChennaiTrafficPolice/
+          - link "account of current user" [ref=e32] [cursor=pointer]:
+            - /url: https://www.instagram.com/chennaitrafficpolice/?hl=en
+          - link "account of current user" [ref=e34] [cursor=pointer]:
+            - /url: https://twitter.com/chennaitraffic
+          - link "account of current user" [ref=e36] [cursor=pointer]:
+            - /url: https://www.youtube.com/channel/UCiTcc4YXEGDux20wS7HGR-g
+          - button "notifications" [ref=e38] [cursor=pointer]:
+            - generic [ref=e39]: "0"
+    - navigation [ref=e45]:
+      - list [ref=e46]:
+        - listitem [ref=e47]:
+          - link "Home" [ref=e48] [cursor=pointer]:
+            - /url: /chennai-home
+            - text: Home
+            - link [ref=e49]:
+              - /url: /chennai-Cms
+        - listitem [ref=e52]:
+          - link "About Us" [ref=e53] [cursor=pointer]:
+            - /url: "#"
+            - text: About Us
+            - link [ref=e56]:
+              - /url: /chennai-ctp-Cms
+        - listitem [ref=e59]:
+          - link "City Profile" [ref=e60] [cursor=pointer]:
+            - /url: /city-profile
+            - text: City Profile
+            - link [ref=e61]:
+              - /url: /chennai-cityprofile-Cms
+        - listitem [ref=e64]:
+          - link "City Map" [ref=e65] [cursor=pointer]:
+            - /url: /chennai_map
+        - listitem [ref=e66]:
+          - link "Media" [ref=e67] [cursor=pointer]:
+            - /url: /chennai-media
+            - text: Media
+            - link [ref=e68]:
+              - /url: /chennai-media-Cms
+        - listitem [ref=e71]:
+          - link "News" [ref=e72] [cursor=pointer]:
+            - /url: /chennai-news-updates
+            - text: News
+            - link [ref=e73]:
+              - /url: /chennai-updates-Cms
+        - listitem [ref=e76]:
+          - link "VehicleChallan" [ref=e77] [cursor=pointer]:
+            - /url: "#"
+        - listitem [ref=e81]:
+          - link "TamilNaduPolice" [ref=e82] [cursor=pointer]:
+            - /url: https://www.police.tn.gov.in/citizenportal
+        - listitem [ref=e83]:
+          - link "Contact Us" [ref=e84] [cursor=pointer]:
+            - /url: /chennai-contactus
+            - text: Contact Us
+            - link [ref=e85]:
+              - /url: /chennai-contactus-Cms
+        - listitem [ref=e88]:
+          - link "Supervisor View" [ref=e89] [cursor=pointer]:
+            - /url: /chennai-supervisorview
+  - generic [ref=e90]:
+    - generic [ref=e91]:
+      - generic [ref=e92]:
+        - banner [ref=e93]:
+          - generic [ref=e95]:
+            - generic [ref=e97]:
+              - img "Nature" [ref=e98]
+              - generic [ref=e99]:
+                - generic [ref=e100]: Greater Chennai Traffic Police
+                - generic [ref=e101]: சென்னை பெருநகர போக்குவரத்து காவல்துறை
+            - generic [ref=e107]:
+              - combobox "Search..." [ref=e108]
+              - group [aria-hidden]
+            - generic [ref=e109]:
+              - text: LOGIN
+              - generic [ref=e112]:
+                - combobox [ref=e113] [cursor=pointer]: English
+                - textbox [aria-hidden]: en
+                - group [aria-hidden]
+              - button "account of current user" [ref=e114] [cursor=pointer]
+              - link "account of current user" [ref=e117] [cursor=pointer]:
+                - /url: https://www.facebook.com/ChennaiTrafficPolice/
+              - link "account of current user" [ref=e119] [cursor=pointer]:
+                - /url: https://www.instagram.com/chennaitrafficpolice/?hl=en
+              - link "account of current user" [ref=e121] [cursor=pointer]:
+                - /url: https://twitter.com/chennaitraffic
+              - link "account of current user" [ref=e123] [cursor=pointer]:
+                - /url: https://www.youtube.com/channel/UCiTcc4YXEGDux20wS7HGR-g
+              - button "notifications" [ref=e125] [cursor=pointer]:
+                - generic [ref=e126]: "0"
+        - navigation [ref=e132]:
+          - list [ref=e133]:
+            - listitem [ref=e134]:
+              - link "Home" [ref=e135] [cursor=pointer]:
+                - /url: /chennai-home
+                - text: Home
+                - link [ref=e136]:
+                  - /url: /chennai-Cms
+            - listitem [ref=e139]:
+              - link "About Us" [ref=e140] [cursor=pointer]:
+                - /url: "#"
+                - text: About Us
+                - link [ref=e143]:
+                  - /url: /chennai-ctp-Cms
+            - listitem [ref=e146]:
+              - link "City Profile" [ref=e147] [cursor=pointer]:
+                - /url: /city-profile
+                - text: City Profile
+                - link [ref=e148]:
+                  - /url: /chennai-cityprofile-Cms
+            - listitem [ref=e151]:
+              - link "City Map" [ref=e152] [cursor=pointer]:
+                - /url: /chennai_map
+            - listitem [ref=e153]:
+              - link "Media" [ref=e154] [cursor=pointer]:
+                - /url: /chennai-media
+                - text: Media
+                - link [ref=e155]:
+                  - /url: /chennai-media-Cms
+            - listitem [ref=e158]:
+              - link "News" [ref=e159] [cursor=pointer]:
+                - /url: /chennai-news-updates
+                - text: News
+                - link [ref=e160]:
+                  - /url: /chennai-updates-Cms
+            - listitem [ref=e163]:
+              - link "VehicleChallan" [ref=e164] [cursor=pointer]:
+                - /url: "#"
+            - listitem [ref=e168]:
+              - link "TamilNaduPolice" [ref=e169] [cursor=pointer]:
+                - /url: https://www.police.tn.gov.in/citizenportal
+            - listitem [ref=e170]:
+              - link "Contact Us" [ref=e171] [cursor=pointer]:
+                - /url: /chennai-contactus
+                - text: Contact Us
+                - link [ref=e172]:
+                  - /url: /chennai-contactus-Cms
+            - listitem [ref=e175]:
+              - link "Supervisor View" [ref=e176] [cursor=pointer]:
+                - /url: /chennai-supervisorview
+      - generic [ref=e177]:
+        - banner [ref=e178]:
+          - tablist "wrapped label tabs example" [ref=e181]:
+            - tab "APPROVAL LIST" [selected] [ref=e182] [cursor=pointer]
+            - tab "MASTER CONTENT LIST" [ref=e183] [cursor=pointer]
+            - tab "COMPLAINT LIST" [ref=e184] [cursor=pointer]
+            - tab "FEEDBACK LIST" [ref=e185] [cursor=pointer]
+            - tab "CMS LOGS" [ref=e186] [cursor=pointer]
+        - tabpanel "APPROVAL LIST" [ref=e187]:
+          - generic [ref=e190]:
+            - generic [ref=e193]:
+              - generic [ref=e194]: APPROVAL LIST
+              - table "customized table" [ref=e197]:
+                - rowgroup [ref=e198]:
+                  - row [ref=e199]:
+                    - columnheader "S.No." [ref=e200]
+                    - columnheader "Tab" [ref=e201]
+                    - columnheader "Section" [ref=e202]
+                    - columnheader "Title" [ref=e203]
+                    - columnheader "Description" [ref=e204]
+                    - columnheader "Tamil Title" [ref=e205]
+                    - columnheader "Tamil Description" [ref=e206]
+                    - columnheader "Signature" [ref=e207]
+                    - columnheader "Tamil Signature" [ref=e208]
+                    - columnheader "Contact No" [ref=e209]
+                    - columnheader "Designation" [ref=e210]
+                    - columnheader "Office Address" [ref=e211]
+                    - columnheader "Image" [ref=e212]
+                    - columnheader "Action" [ref=e213]
+                    - columnheader "Created On/Updated On" [ref=e214]
+                    - columnheader "Created by/Updated by" [ref=e215]
+                    - columnheader "Content Publishing" [ref=e216]
+                - rowgroup [ref=e217]:
+                  - row [ref=e218]:
+                    - cell [ref=e219]:
+                      - generic [ref=e221]:
+                        - img "GCTP Logo" [ref=e222]
+                        - generic [ref=e223]:
+                          - progressbar [ref=e224]
+                          - progressbar [ref=e227]
+              - generic [ref=e231]:
+                - paragraph [ref=e232]: "Rows per page:"
+                - generic [ref=e233]:
+                  - 'combobox "Rows per page: 10" [ref=e234] [cursor=pointer]': "10"
+                  - textbox [aria-hidden]: "10"
+                - paragraph [ref=e235]: 0–0 of 0
+                - generic [ref=e236]:
+                  - button "Go to previous page" [disabled]
+                  - button "Go to next page" [disabled]
+            - generic [ref=e239]:
+              - generic [ref=e240]: DETAILED CONTACTUS DATA
+              - table "customized table" [ref=e242]:
+                - rowgroup [ref=e243]:
+                  - row [ref=e244]:
+                    - columnheader "S.No." [ref=e245]
+                    - columnheader "Tab" [ref=e246]
+                    - columnheader "Officer Name" [ref=e247]
+                    - columnheader "Rank" [ref=e248]
+                    - columnheader "Office Phone Numbers" [ref=e249]
+                    - columnheader "Display Order" [ref=e250]
+                    - columnheader "Action" [ref=e251]
+                    - columnheader "Created On/Updated On" [ref=e252]
+                    - columnheader "Created by/Updated by" [ref=e253]
+                    - columnheader "Content Publishing" [ref=e254]
+                - rowgroup [ref=e255]:
+                  - row [ref=e256]:
+                    - cell [ref=e257]:
+                      - generic [ref=e259]:
+                        - img "GCTP Logo" [ref=e260]
+                        - generic [ref=e261]:
+                          - progressbar [ref=e262]
+                          - progressbar [ref=e265]
+              - generic [ref=e269]:
+                - paragraph [ref=e270]: "Rows per page:"
+                - generic [ref=e271]:
+                  - 'combobox "Rows per page: 10" [ref=e272] [cursor=pointer]': "10"
+                  - textbox [aria-hidden]: "10"
+                - paragraph [ref=e273]: 0–0 of 0
+                - generic [ref=e274]:
+                  - button "Go to previous page" [disabled]
+                  - button "Go to next page" [disabled]
+            - generic [ref=e277]:
+              - generic [ref=e278]: ORGANOGRAM DATA
+              - table "customized table" [ref=e280]:
+                - rowgroup [ref=e281]:
+                  - row [ref=e282]:
+                    - columnheader "S.No." [ref=e283]
+                    - columnheader "Organogram" [ref=e284]
+                    - columnheader "Actions" [ref=e285]
+                - rowgroup [ref=e286]:
+                  - row [ref=e287]:
+                    - cell [ref=e288]:
+                      - generic [ref=e290]:
+                        - img "GCTP Logo" [ref=e291]
+                        - generic [ref=e292]:
+                          - progressbar [ref=e293]
+                          - progressbar [ref=e296]
+            - generic [ref=e299]:
+              - button "Scroll important links left" [ref=e300] [cursor=pointer]
+              - button "Scroll important links right" [ref=e304] [cursor=pointer]
+            - generic [ref=e308]:
+              - generic [ref=e309]:
+                - generic [ref=e310]: "Website Content developed, Managed and Content owned by: Greater Chennai Traffic Police, Chennai"
+                - generic [ref=e311]: "Designed, Developed and Hosted by: L&T Technology Services (LTTS)Last Updated: Loading... Best Viewed: Google Chrome, Firefox"
+                - generic [ref=e312]: "Version : Fusion V1.2"
+              - generic [ref=e313]:
+                - paragraph [ref=e314]: "Number Of Visitors : Loading visitor count..."
+                - img "Group Icon" [ref=e316]
+    - generic [ref=e317]: Loading visitor count...

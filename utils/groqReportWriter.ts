@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import type { TestResult } from './excelReportGenerator';
 import type { AiTestSummary } from './geminiReportWriter';
+import { Logger } from './Logger';
 
 const MODEL = 'openai/gpt-oss-20b';
 
@@ -69,7 +70,8 @@ function chunkArray<T>(array: T[], size: number): T[][] {
 }
 
 function buildPrompt(testResults: TestResult[]): string {
-  const input = testResults.map(test => ({
+  const sanitizedResults = Logger.redact(testResults);
+  const input = sanitizedResults.map((test: TestResult) => ({
     id: test.testId,
     title: test.title,
     mod: test.module,

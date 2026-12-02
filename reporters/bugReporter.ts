@@ -13,6 +13,7 @@ import * as fs from 'node:fs';
 
 import { generateAiTestReport as generateGeminiReport } from '../utils/geminiReportWriter';
 import { generateAiTestReport as generateGroqReport } from '../utils/groqReportWriter';
+import { Logger } from '../utils/Logger';
 import {
   generateExcelReport,
   type TestResult as ReportTestResult,
@@ -207,26 +208,32 @@ class BugReporter implements Reporter {
       `Automation_Bug_Report_${this.getTimestamp()}.xlsx`,
     );
 
-    const reportResults: ReportTestResult[] = this.allTests.map(test => ({
-      testId: test.testId,
-      title: test.testCase,
-      status: test.status,
-      durationMs: test.duration,
-      error: test.error || undefined,
-      // Only pass an expected value when the captured assertion explicitly provides one.
-      expectedEvidence: this.extractExpectedEvidence(test.error, test.comparisonDifferences),
-      actualEvidence: [test.error, test.comparisonDifferences !== 'Not provided.' ? test.comparisonDifferences : '']
-        .filter(Boolean)
-        .join('\n'),
-      module: test.module,
-      browser: test.browser,
-      timestamp: test.timestamp,
-      steps: test.steps,
-      screenshot: test.screenshot,
-      video: test.video,
-      trace: test.trace,
-      comparisonDifferences: test.comparisonDifferences,
-    }));
+    const reportResults: ReportTestResult[] = this.allTests.map(test => {
+      const sanitizedError = test.error ? Logger.redact(test.error) : test.error;
+      const sanitizedComparison = test.comparisonDifferences ? Logger.redact(test.comparisonDifferences) : test.comparisonDifferences;
+      const sanitizedSteps = test.steps ? test.steps.map(s => Logger.redact(s)) : test.steps;
+
+      return {
+        testId: test.testId,
+        title: test.testCase,
+        status: test.status,
+        durationMs: test.duration,
+        error: sanitizedError || undefined,
+        // Only pass an expected value when the captured assertion explicitly provides one.
+        expectedEvidence: this.extractExpectedEvidence(sanitizedError, sanitizedComparison),
+        actualEvidence: [sanitizedError, sanitizedComparison !== 'Not provided.' ? sanitizedComparison : '']
+          .filter(Boolean)
+          .join('\n'),
+        module: test.module,
+        browser: test.browser,
+        timestamp: test.timestamp,
+        steps: sanitizedSteps,
+        screenshot: test.screenshot,
+        video: test.video,
+        trace: test.trace,
+        comparisonDifferences: sanitizedComparison,
+      };
+    });
 
     let aiReport = null;
     let aiError: string | undefined;

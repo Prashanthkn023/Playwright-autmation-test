@@ -9,11 +9,19 @@ import { closeAwarenessPopup } from './closeAwarenessPopup';
 // or a .env file before running the CMS tests.
 // ============================================================
 
-export const CMS_USERNAME =
-  (process.env.CMS_USERNAME ?? '').trim();
+export function getCredentials(): { username: string; password: string } {
+  const username = (process.env.CMS_USERNAME ?? '').trim();
+  const password = (process.env.CMS_PASSWORD ?? '').trim();
 
-export const CMS_PASSWORD =
-  (process.env.CMS_PASSWORD ?? '').trim();
+  if (!username || !password || username === 'YOUR_CMS_USERNAME' || password === 'YOUR_CMS_PASSWORD') {
+    throw new Error(
+      'CMS credentials are not configured in environment variables. ' +
+      'Set CMS_USERNAME and CMS_PASSWORD before running authenticated CMS tests.'
+    );
+  }
+
+  return { username, password };
+}
 
 // ============================================================
 // SELECTORS
@@ -365,9 +373,8 @@ export async function loginToCms(
         console.log(`CMS login API response: HTTP ${loginStatus}`);
 
         if (loginStatus !== 200) {
-          const body = await loginResponse.text().catch(() => '(unreadable)');
           throw new Error(
-            `CMS login API returned HTTP ${loginStatus}. Body: ${body.substring(0, 200)}`
+            `CMS login API returned HTTP ${loginStatus}. Response body: [REDACTED]`
           );
         }
 
@@ -504,11 +511,12 @@ export async function loginToConfiguredCms(
   cmsUrl: string,
   expectedUrlPattern?: RegExp
 ): Promise<void> {
+  const { username, password } = getCredentials();
   await loginToCms(
     page,
     cmsUrl,
-    CMS_USERNAME,
-    CMS_PASSWORD,
+    username,
+    password,
     expectedUrlPattern
   );
 }

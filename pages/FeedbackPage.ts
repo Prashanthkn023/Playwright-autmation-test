@@ -1,17 +1,20 @@
 import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 import Tesseract from 'tesseract.js';
+import { checkProductionGuard } from '../utils/productionGuard';
 
 export class FeedbackPage extends BasePage {
 
+    private baseURL?: string;
     readonly feedbackHeading: Locator;
     readonly stars: Locator;
     readonly message: Locator;
     readonly submitButton: Locator;
     readonly successMessage: Locator;
 
-    constructor(page: Page) {
+    constructor(page: Page, baseURL?: string) {
         super(page);
+        this.baseURL = baseURL;
 
         this.feedbackHeading = page.getByRole('heading', { name: 'FEEDBACK' });
 
@@ -79,6 +82,7 @@ export class FeedbackPage extends BasePage {
     // Click Submit — starts listening for the success toast before the click
     // so the transient snackbar (auto-hides in ~4 s) is not missed.
     async clickSubmit() {
+        checkProductionGuard(this.page, this.baseURL);
         this._successWait = this.page
             .getByText('Feedback submitted successfully!')
             .waitFor({ state: 'visible', timeout: 15000 })

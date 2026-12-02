@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { SupervisorLoginPage } from '../pages/SupervisorLoginPage';
 
+test.use({ trace: 'off', video: 'off', screenshot: 'off' });
+
 test.describe('CMS Supervisor Login - Negative Test Cases', () => {
   test.beforeEach(async ({ page }) => {
     const loginPage = new SupervisorLoginPage(page);

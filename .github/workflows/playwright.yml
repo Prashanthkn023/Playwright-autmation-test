@@ -194,7 +194,7 @@ jobs:
           name: allure-results
           path: allure-results/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
       # 11. Upload Allure HTML report
       - name: Upload Allure HTML Report
@@ -204,7 +204,7 @@ jobs:
           name: allure-report
           path: allure-report/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
       # 12. Upload Playwright HTML report
       - name: Upload Playwright Report
@@ -214,7 +214,7 @@ jobs:
           name: playwright-report
           path: playwright-report/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
       # 13. Upload test results
       - name: Upload Test Results
@@ -222,9 +222,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: test-results/
+          path: test-results/results.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
 
       # 14. Upload Excel Bug Report
       - name: Upload Excel Bug Report
@@ -234,4 +234,4 @@ jobs:
           name: Automation-Bug-Report
           path: tests/bug-reports/*.xlsx
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7

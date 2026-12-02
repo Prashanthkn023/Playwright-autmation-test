@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { hasCmsSession, isLoginFormVisible } from '../../utils/cmsLogin';
 import { TamilContactUsPage } from '../tamil-contact-us/TamilContactUsPage';
 
+test.use({ trace: 'off', video: 'off', screenshot: 'off' });
+
 const cmsUrl = process.env.CMS_BASE_URL || 'https://cms.gctp.in/';
 const cmsContactApi = 'https://gctp.in/api/fusion-cms-web-backend/contact-us?approvalStatus=all';
 const publicContactApi = 'https://gctp.in/api/fusion-public-facing-web-backend/contact-us';

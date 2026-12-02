@@ -52,15 +52,15 @@ export const test = base.extend<PageObjects & SharedFixtures>({
 
     },
 
-    feedback: async ({ page }, use) => {
+    feedback: async ({ page, baseURL }, use) => {
 
-        await use(new FeedbackPage(page));
+        await use(new FeedbackPage(page, baseURL));
 
     },
 
-    complaint: async ({ page }, use) => {
+    complaint: async ({ page, baseURL }, use) => {
 
-        await use(new ComplaintPage(page));
+        await use(new ComplaintPage(page, baseURL));
 
     },
 

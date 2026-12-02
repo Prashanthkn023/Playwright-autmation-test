@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/baseTest';
 import { CONFIG, file } from './testData';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
-import { loginToCms } from '../utils/cmsLogin';
+import { loginToCms, getCredentials } from '../utils/cmsLogin';
 
 const ALLOW_PRODUCTION_SUBMISSIONS = process.env.ALLOW_PRODUCTION_SUBMISSIONS === 'true';
 
@@ -125,7 +125,8 @@ test.describe('Boundary Testing Suite', () => {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
       await page.goto(CONFIG.CMS_NEWS_URL, { waitUntil: 'domcontentloaded' });
-      await loginToCms(page, CONFIG.CMS_URL, CONFIG.CREDENTIALS.username, CONFIG.CREDENTIALS.password);
+      const { username, password } = getCredentials();
+      await loginToCms(page, CONFIG.CMS_URL, username, password);
 
       const titleInput = page.locator('input[name*="title" i], input[placeholder*="title" i]').first();
       if (await titleInput.isVisible().catch(() => false)) {
@@ -140,7 +141,8 @@ test.describe('Boundary Testing Suite', () => {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
       await page.goto(CONFIG.CMS_NEWS_URL, { waitUntil: 'domcontentloaded' });
-      await loginToCms(page, CONFIG.CMS_URL, CONFIG.CREDENTIALS.username, CONFIG.CREDENTIALS.password);
+      const { username, password } = getCredentials();
+      await loginToCms(page, CONFIG.CMS_URL, username, password);
 
       const titleInput = page.locator('input[name*="title" i], input[placeholder*="title" i]').first();
       if (await titleInput.isVisible().catch(() => false)) {

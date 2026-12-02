@@ -2,10 +2,12 @@ import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 import path from 'path';
 import Tesseract from 'tesseract.js';
+import { checkProductionGuard } from '../utils/productionGuard';
 
 
 export class ComplaintPage extends BasePage {
 
+  private baseURL?: string;
   private complaintApiResponse?: {
     url: string;
     status: number;
@@ -29,8 +31,9 @@ export class ComplaintPage extends BasePage {
   readonly captchaBox: Locator;
   readonly captchaInput: Locator;
 
-  constructor(page: Page) {
+  constructor(page: Page, baseURL?: string) {
     super(page);
+    this.baseURL = baseURL;
 
     this.heading = page.getByRole('heading', {
       name: 'COMPLAINTS'
@@ -312,6 +315,7 @@ export class ComplaintPage extends BasePage {
   }
 
   async clickSubmit(): Promise<void> {
+    checkProductionGuard(this.page, this.baseURL);
     await this.submitButton.click();
   }
 
@@ -432,6 +436,7 @@ export class ComplaintPage extends BasePage {
     location: string;
     message: string;
   }): Promise<void> {
+    checkProductionGuard(this.page, this.baseURL);
 
     try {
 

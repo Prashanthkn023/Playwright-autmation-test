@@ -137,7 +137,7 @@ pipeline {
                         allure-results/**/*,
                         bug-reports/**/*,
                         tests/bug-reports/**/*,
-                        test-results/**/*,
+                        test-results/results.xml,
                         playwright-report/**/*
                     ''',
                     allowEmptyArchive: true,

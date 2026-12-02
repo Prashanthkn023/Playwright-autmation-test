@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/baseTest';
 import { CONFIG, file } from './testData';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
-import { loginToCms } from '../utils/cmsLogin';
+import { loginToCms, getCredentials } from '../utils/cmsLogin';
 
 const ALLOW_PRODUCTION_SUBMISSIONS = process.env.ALLOW_PRODUCTION_SUBMISSIONS === 'true';
 
@@ -64,7 +64,8 @@ test.describe('Corner Case Testing Suite', () => {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
       await page.goto(CONFIG.CMS_MEDIA_URL, { waitUntil: 'domcontentloaded' });
-      await loginToCms(page, CONFIG.CMS_URL, CONFIG.CREDENTIALS.username, CONFIG.CREDENTIALS.password);
+      const { username, password } = getCredentials();
+      await loginToCms(page, CONFIG.CMS_URL, username, password);
 
       // TODO: Verify duplicate video URL handling once video URL input is identified
       // Placeholder test to document the scenario
