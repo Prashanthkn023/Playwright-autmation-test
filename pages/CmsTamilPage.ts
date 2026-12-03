@@ -216,13 +216,71 @@ export class CmsTamilPage extends BasePage {
       const imageCount = await images.count();
       expect(imageCount).toBeGreaterThan(0);
 
+      // Trigger lazy-loading by scrolling once
+      await this.page.evaluate(async () => {
+        await new Promise<void>((resolve) => {
+          let totalHeight = 0;
+          const distance = 300;
+          const timer = setInterval(() => {
+            const scrollHeight = document.body.scrollHeight;
+            window.scrollBy(0, distance);
+            totalHeight += distance;
+            if (totalHeight >= scrollHeight) {
+              clearInterval(timer);
+              window.scrollTo(0, 0);
+              resolve();
+            }
+          }, 100);
+        });
+      });
+
+      // Wait for images to complete loading attempts (mirroring English validation)
+      try {
+        await this.page.waitForFunction(() => {
+          const imgs = Array.from(document.querySelectorAll('img[src^="https://gctp.in/"]')) as HTMLImageElement[];
+          return imgs.every((img) => img.complete);
+        }, { timeout: 30000 });
+      } catch (e) {
+        console.log('WARNING: Timeout reached while waiting for images to complete. Checking partial results.');
+      }
+
+      const brokenImages: string[] = [];
+      const incompleteImages: string[] = [];
+
       for (let i = 0; i < imageCount; i++) {
         const image = images.nth(i);
         if (await image.isVisible()) {
           await expect(image).toHaveAttribute('src', /\S+/);
           const naturalWidth = await image.evaluate((img: HTMLImageElement) => img.naturalWidth);
-          expect(naturalWidth).toBeGreaterThan(0);
+          const complete = await image.evaluate((img: HTMLImageElement) => img.complete);
+          if (!complete) {
+            const src = await image.getAttribute('src');
+            incompleteImages.push(src || 'unknown');
+            brokenImages.push(src || 'unknown');
+          } else if (naturalWidth === 0) {
+            const src = await image.getAttribute('src');
+            brokenImages.push(src || 'unknown');
+          }
         }
+      }
+
+      if (brokenImages.length > 0) {
+        const msg = `Broken/incomplete images (${brokenImages.length}): ${brokenImages.join(', ')}`;
+        if (incompleteImages.length > 0) {
+          console.log(`Incomplete images: ${incompleteImages.join(', ')}`);
+        }
+        TestAuditLogger.log({
+          testName,
+          moduleName: 'CmsTamilHome',
+          testType,
+          target: this.page.url(),
+          item: 'Image Loading & Source Validation',
+          expected: 'Images visible with valid src and naturalWidth > 0',
+          actual: msg,
+          status: 'FAIL',
+          failureReason: msg,
+        });
+        throw new Error(msg);
       }
 
       TestAuditLogger.log({
@@ -232,21 +290,23 @@ export class CmsTamilPage extends BasePage {
         target: this.page.url(),
         item: 'Image Loading & Source Validation',
         expected: 'Images visible with valid src and naturalWidth > 0',
-        actual: `${imageCount} images verified`,
+        actual: `${imageCount} images verified, ${brokenImages.length} broken`,
         status: 'PASS',
       });
     } catch (error) {
-      TestAuditLogger.log({
-        testName,
-        moduleName: 'CmsTamilHome',
-        testType,
-        target: this.page.url(),
-        item: 'Image Loading & Source Validation',
-        expected: 'Images visible with valid src and naturalWidth > 0',
-        actual: 'Image validation failed',
-        status: 'FAIL',
-        failureReason: error instanceof Error ? error.message : String(error),
-      });
+      if (!(error instanceof Error && error.message.startsWith('Broken/incomplete images'))) {
+        TestAuditLogger.log({
+          testName,
+          moduleName: 'CmsTamilHome',
+          testType,
+          target: this.page.url(),
+          item: 'Image Loading & Source Validation',
+          expected: 'Images visible with valid src and naturalWidth > 0',
+          actual: 'Image validation failed',
+          status: 'FAIL',
+          failureReason: error instanceof Error ? error.message : String(error),
+        });
+      }
       throw error;
     }
   }

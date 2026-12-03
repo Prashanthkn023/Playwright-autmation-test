@@ -26,9 +26,13 @@ test.describe('Chennai Supervisor View – Read-Only Functional Tests (18 Test C
 
   test('SUP-DASH-001: Supervisor View header and navigation render', async ({ page }) => {
     await dashboardPage.verifyHeaderAndNavigation();
-    const nav = page.locator('nav').first();
-    await expect(nav.getByRole('link', { name: 'Home' }).first()).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Supervisor View' }).first()).toBeVisible();
+    const tabList = page.getByRole('tablist').first();
+    await expect(tabList).toBeVisible();
+    await expect(dashboardPage.tabApprovalList).toBeVisible();
+    await expect(dashboardPage.tabMasterContent).toBeVisible();
+    await expect(dashboardPage.tabComplaintList).toBeVisible();
+    await expect(dashboardPage.tabFeedbackList).toBeVisible();
+    await expect(dashboardPage.tabCmsLogs).toBeVisible();
   });
 
   test('SUP-DASH-002: Tab strip and default selected tab', async ({ page }) => {

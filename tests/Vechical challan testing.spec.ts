@@ -1,5 +1,26 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page, Locator } from '@playwright/test';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
+
+async function clickAndWaitForNavigation(page: Page, link: Locator, expectedHref: string | null, label: string) {
+  console.log(`ACTUAL_${label}_HREF:`, expectedHref);
+
+  const navigationPromise = page.waitForEvent('popup', { timeout: 15000 }).catch(() => null);
+  await link.click({ force: true });
+  const popup = await navigationPromise;
+
+  if (popup) {
+    await popup.waitForLoadState('domcontentloaded', { timeout: 30000 });
+    console.log(`ACTUAL_${label}_URL:`, popup.url());
+    expect(popup.url()).toBe(expectedHref);
+    await popup.close();
+  } else {
+    await page.waitForLoadState('domcontentloaded', { timeout: 30000 });
+    console.log(`ACTUAL_${label}_URL (same tab):`, page.url());
+    expect(page.url()).toBe(expectedHref);
+    await page.goBack({ waitUntil: 'domcontentloaded', timeout: 30000 });
+    await closeAwarenessPopup(page);
+  }
+}
 
 test('GCTP external links navigation test', async ({ page }) => {
   await page.goto('https://gctp.in/');
@@ -16,15 +37,8 @@ test('GCTP external links navigation test', async ({ page }) => {
   const eChallanLink = page.getByRole('link', { name: 'eChallan' });
   await expect(eChallanLink).toBeVisible();
   const eChallanHref = await eChallanLink.getAttribute('href');
-  console.log('ACTUAL_ECHALLAN_HREF:', eChallanHref);
 
-  const page1Promise = page.waitForEvent('popup');
-  await eChallanLink.click();
-  const page1 = await page1Promise;
-  await page1.waitForLoadState();
-  console.log('ACTUAL_ECHALLAN_URL:', page1.url());
-  expect(page1.url()).toBe(eChallanHref);
-  await page1.close();
+  await clickAndWaitForNavigation(page, eChallanLink, eChallanHref, 'ECHALLAN');
 
   // Re-open/hover menu for Parivahan
   await vehicleChallanBtn.hover();
@@ -33,27 +47,16 @@ test('GCTP external links navigation test', async ({ page }) => {
   const parivahanLink = page.getByRole('link', { name: 'Parivahan', exact: true });
   await expect(parivahanLink).toBeVisible();
   const parivahanHref = await parivahanLink.getAttribute('href');
-  console.log('ACTUAL_PARIVAHAN_HREF:', parivahanHref);
 
-  const page2Promise = page.waitForEvent('popup');
-  await parivahanLink.click();
-  const page2 = await page2Promise;
-  await page2.waitForLoadState();
-  console.log('ACTUAL_PARIVAHAN_URL:', page2.url());
-  expect(page2.url()).toBe(parivahanHref);
-  await page2.close();
+  await clickAndWaitForNavigation(page, parivahanLink, parivahanHref, 'PARIVAHAN');
+
+  // Re-open/hover menu for Tamil Nadu Police
+  await vehicleChallanBtn.hover();
 
   // 3. Tamil Nadu Police Popup/Navigation Verification
   const tnPoliceLink = page.getByRole('link', { name: 'Tamil Nadu Police' });
   await expect(tnPoliceLink).toBeVisible();
   const tnPoliceHref = await tnPoliceLink.getAttribute('href');
-  console.log('ACTUAL_TN_POLICE_HREF:', tnPoliceHref);
 
-  const page3Promise = page.waitForEvent('popup');
-  await tnPoliceLink.click();
-  const page3 = await page3Promise;
-  await page3.waitForLoadState();
-  console.log('ACTUAL_TN_POLICE_URL:', page3.url());
-  expect(page3.url()).toBe(tnPoliceHref);
-  await page3.close();
+  await clickAndWaitForNavigation(page, tnPoliceLink, tnPoliceHref, 'TN_POLICE');
 });

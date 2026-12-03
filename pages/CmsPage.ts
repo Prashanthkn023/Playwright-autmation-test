@@ -125,13 +125,13 @@ export class CmsPage extends BasePage {
       )
     ).toBeVisible();
 
-    await this.page
-      .getByText("Safer Pedestrian Walk", {
-        exact: true,
-      })
-      .click();
+    const pedestrianCard = this.page
+      .locator('.card-container, section, div')
+      .filter({ hasText: 'Safer Pedestrian Walk' })
+      .first();
 
-    await this.page.locator("b").getByText("Read More").click();
+    await expect(pedestrianCard).toBeVisible();
+    await pedestrianCard.getByRole('button', { name: 'Read More' }).click();
 
     await expect(
       this.page.getByText(
