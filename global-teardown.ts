@@ -1,4 +1,4 @@
-import { TestAuditLogger } from './testAuditLogger';
+import { TestAuditLogger } from './utils/testAuditLogger';
 
 export default async function globalTeardown(): Promise<void> {
   console.log('===================================');

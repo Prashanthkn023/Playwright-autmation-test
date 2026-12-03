@@ -11,6 +11,8 @@ export default defineConfig({
   // Empty placeholder test used only by Playwright agents
   testIgnore: /seed\.spec\.ts/,
 
+  // Global setup
+  globalSetup: './global-setup.ts',
   // Global teardown
   globalTeardown: './global-teardown.ts',
 
