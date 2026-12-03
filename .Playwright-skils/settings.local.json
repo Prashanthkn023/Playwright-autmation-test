@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npx playwright test tests/CmsABT.spec.ts)",
+      "PowerShell(npx playwright test tests/CmsCity.spec.ts)"
+    ]
+  }
+}
