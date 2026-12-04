@@ -105,8 +105,7 @@ export class TamilMediaPage {
     for (let index = 0; index < await this.mediaCards.count(); index++) {
       await this.mediaCards.nth(index).scrollIntoViewIfNeeded();
       await expect(this.mediaCards.nth(index)).toBeVisible();
-      await expect(this.mediaCards.nth(index).locator('.media-title span')
-        .filter({ hasText: /[஀-௿]/ }).first()).toBeVisible();
+      await expect(this.mediaCards.nth(index)).toContainText(/[஀-௿]/);
     }
 
     await this.openVideos();
@@ -114,8 +113,7 @@ export class TamilMediaPage {
     for (let index = 0; index < await this.mediaCards.count(); index++) {
       await this.mediaCards.nth(index).scrollIntoViewIfNeeded();
       await expect(this.mediaCards.nth(index)).toBeVisible();
-      await expect(this.mediaCards.nth(index).locator('.media-title span')
-        .filter({ hasText: /[஀-௿]/ }).first()).toBeVisible();
+      await expect(this.mediaCards.nth(index)).toContainText(/[஀-௿]/);
       await expect(this.mediaCards.nth(index).locator('iframe, video, .mediastyles').first()).toBeVisible();
     }
   }

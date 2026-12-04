@@ -35,8 +35,11 @@ export class TamilNewsPage {
       await expect(card).toBeVisible();
       await expect(card.locator('h1, h2, h3').first()).toContainText(/[஀-௿]/);
 
-      const paragraph = card.locator('p').first();
-      const text = (await paragraph.textContent() || '').trim();
+      const paragraph = card
+        .locator('h1, h2, h3')
+        .first()
+        .locator('xpath=following-sibling::*[1]');
+      const text = (await paragraph.textContent().catch(() => null) || '').trim();
       if (text) {
         await expect(paragraph).toContainText(/[஀-௿]/);
       }

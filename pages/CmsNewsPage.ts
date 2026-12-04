@@ -257,7 +257,11 @@ export class CmsNewsPage extends BasePage {
     for (let index = 0; index < cardCount; index++) {
       const card = cards.nth(index);
       const title = this.normalizeText(await card.locator('h1, h2, h3').first().textContent());
-      const description = this.normalizeText(await card.locator('p').first().textContent());
+      const description = this.normalizeText(await card
+        .locator('h1, h2, h3')
+        .first()
+        .locator('xpath=following-sibling::*[1]')
+        .textContent());
       const image = this.normalizeImage(await card.locator('img').first().getAttribute('src'));
       const readMore = card.getByRole('button', { name: 'Read More' });
 
@@ -275,7 +279,9 @@ export class CmsNewsPage extends BasePage {
 
       const detailContainer = detailHeading.locator('xpath=../..');
       const detailTitle = this.normalizeText(await detailHeading.textContent());
-      const detailBody = this.normalizeText(await detailContainer.locator('p').first().textContent());
+      const detailBody = this.normalizeText(await detailHeading
+        .locator('xpath=following-sibling::*[1]')
+        .textContent());
       const detailImage = this.normalizeImage(await detailContainer.locator('img').first().getAttribute('src').catch(() => null));
 
       records.push({ title, description, image, detailTitle, detailBody, detailImage });

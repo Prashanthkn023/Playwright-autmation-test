@@ -5,7 +5,7 @@ export class SupervisorDashboardPage extends BasePage {
   readonly supervisorUrl: string;
   readonly titleText: Locator;
   readonly searchCombobox: Locator;
-  readonly notificationButton: Locator;
+  readonly supervisorNavigationLink: Locator;
   readonly tabApprovalList: Locator;
   readonly tabMasterContent: Locator;
   readonly tabComplaintList: Locator;
@@ -17,7 +17,7 @@ export class SupervisorDashboardPage extends BasePage {
     this.supervisorUrl = process.env.CMS_Supervisor_url || 'https://cms.gctp.in/chennai-supervisorview';
     this.titleText = page.locator('text=Greater Chennai Traffic Police').first();
     this.searchCombobox = page.getByRole('combobox', { name: /search/i }).first();
-    this.notificationButton = page.getByRole('button', { name: /notifications/i }).first();
+    this.supervisorNavigationLink = page.getByRole('link', { name: 'Supervisor View' }).first();
     this.tabApprovalList = page.getByRole('tab', { name: 'APPROVAL LIST' });
     this.tabMasterContent = page.getByRole('tab', { name: 'MASTER CONTENT LIST' });
     this.tabComplaintList = page.getByRole('tab', { name: 'COMPLAINT LIST' });
@@ -33,7 +33,7 @@ export class SupervisorDashboardPage extends BasePage {
   async verifyHeaderAndNavigation() {
     await expect(this.titleText).toBeVisible();
     await expect(this.searchCombobox).toBeVisible();
-    await expect(this.notificationButton).toBeVisible();
+    await expect(this.supervisorNavigationLink).toBeVisible();
   }
 
   async verifyTabsAndDefaultTab() {

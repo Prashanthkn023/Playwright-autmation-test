@@ -13,6 +13,14 @@ export async function closeAwarenessPopup(page: Page): Promise<void> {
     const popup = page.locator('.flash-popup').first();
     const closeBtn = popup.locator('.flash-close-btn').first();
 
+    // The awareness popup is injected asynchronously after page navigation.
+    // Give it a brief chance to appear before declaring the page unobstructed;
+    // otherwise the next real click can be intercepted by its overlay.
+    await Promise.race([
+      overlay.waitFor({ state: 'visible', timeout: 1500 }),
+      popup.waitFor({ state: 'visible', timeout: 1500 }),
+    ]).catch(() => undefined);
+
     const isOverlayVisible = await overlay.isVisible().catch(() => false);
     const isPopupVisible = await popup.isVisible().catch(() => false);
 

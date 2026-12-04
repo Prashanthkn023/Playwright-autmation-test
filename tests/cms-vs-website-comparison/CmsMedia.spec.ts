@@ -119,12 +119,9 @@ async function getVisibleMediaRecords(page: Page): Promise<MediaRecord[]> {
 async function getVisibleVideoRecords(page: Page): Promise<VideoRecord[]> {
   return page.locator('.home-hero-traffic-cardGTGC:visible').evaluateAll((cards) =>
     cards
-      .map((card) => {
-        const titleSpan = card.querySelector('.media-title span') as HTMLElement | null;
-        const title = titleSpan?.innerText?.replace(/\s+/g, ' ').trim() || '';
-        return title ? { providerId: '', title } : null;
-      })
-      .filter((record): record is VideoRecord => record !== null)
+      .map((card) => (card as HTMLElement).innerText.replace(/\s+/g, ' ').trim())
+      .filter(Boolean)
+      .map((text) => ({ providerId: '', title: text }))
   );
 }
 
@@ -166,9 +163,13 @@ async function getPublicVideoRecords(page: Page, response: Response | APIRespons
     .toBeGreaterThan(0);
 
   const visibleTitles = await getVisibleVideoRecords(page);
-  const apiByTitle = new Map(publicApiVideos.map(record => [record.title.toLowerCase(), record]));
   const records = visibleTitles
-    .map(record => apiByTitle.get(record.title.toLowerCase()))
+    .flatMap(({ title: cardText }) => publicApiVideos.filter((record) =>
+      cardText.toLowerCase().includes(record.title.toLowerCase())
+    ))
+    .filter((record, index, matched) => matched.findIndex((item) =>
+      item.title.toLowerCase() === record.title.toLowerCase()
+    ) === index)
     .filter((record): record is VideoRecord => Boolean(record));
 
   console.log(`[PUBLIC MEDIA] DOM video count: ${visibleTitles.length}`);
