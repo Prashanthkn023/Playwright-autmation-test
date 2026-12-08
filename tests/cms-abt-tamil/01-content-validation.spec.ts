@@ -151,7 +151,7 @@ test.describe('Tamil CMS ABT - Content Validation', () => {
       'CONTENT'
     );
 
-    const organogramMaintenance = page.getByText('Organisational structure updates in progress');
+    const organogramMaintenance = abtPage.organogramMaintenanceMessage;
     if (await organogramMaintenance.isVisible()) {
       console.log('[UNAVAILABLE VALIDATION] Organogram content is currently under maintenance. Subtext check skipped as content is unavailable.');
     } else {

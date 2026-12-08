@@ -78,7 +78,7 @@ test.describe('CMS Supervisor Login - Corner Test Cases', () => {
 
   test('SUP-COR-08: Browser back and forward navigation behavior', async ({ page }) => {
     const loginPage = new SupervisorLoginPage(page);
-    await page.goto('https://cms.gctp.in/', { waitUntil: 'domcontentloaded' });
+    await loginPage.navigateTo('https://cms.gctp.in/');
     await page.goBack(); // returns to supervisor view or login
 
     await expect(loginPage.emailInput).toBeVisible();

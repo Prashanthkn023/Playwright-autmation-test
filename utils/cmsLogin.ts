@@ -43,7 +43,12 @@ const POPUP_SELECTOR =
 // ============================================================
 
 function getUsernameField(page: Page): Locator {
-  return page.locator(USERNAME_SELECTOR).first();
+  return page
+    .getByLabel(/username|email/i)
+    .or(page.getByRole('textbox', { name: /username|email/i }))
+    .or(page.getByPlaceholder(/example@gmail\.com/i))
+    .or(page.locator(USERNAME_SELECTOR))
+    .first();
 }
 
 // ============================================================
@@ -51,7 +56,11 @@ function getUsernameField(page: Page): Locator {
 // ============================================================
 
 function getPasswordField(page: Page): Locator {
-  return page.locator(PASSWORD_SELECTOR).first();
+  return page
+    .getByLabel(/password/i)
+    .or(page.getByPlaceholder(/password/i))
+    .or(page.locator(PASSWORD_SELECTOR))
+    .first();
 }
 
 // ============================================================
@@ -73,11 +82,18 @@ export async function isLoginFormVisible(page: Page): Promise<boolean> {
 }
 
 export async function isCmsNavigationVisible(page: Page): Promise<boolean> {
-  return page
-    .locator('nav a[href*="-Cms"], nav a[href*="news"], nav a[href*="contact"], nav a[href*="city"]')
-    .first()
-    .isVisible()
-    .catch(() => false);
+  const navigationLinks = page.getByRole('navigation').getByRole('link');
+  const matchingLinkIndex = await navigationLinks
+    .evaluateAll((links) =>
+      links.findIndex((link) =>
+        /-Cms|news|contact|city/i.test(link.getAttribute('href') || '')
+      )
+    )
+    .catch(() => -1);
+
+  return matchingLinkIndex >= 0
+    ? navigationLinks.nth(matchingLinkIndex).isVisible().catch(() => false)
+    : false;
 }
 
 export async function hasCmsSession(
@@ -153,7 +169,7 @@ export async function hasCmsSession(
 
 function getLoginButton(page: Page): Locator {
   return page
-    .getByRole('button', { name: /^login$/i })
+    .getByRole('button', { name: /log.?in|submit/i })
     .or(page.locator(LOGIN_BUTTON_SELECTOR))
     .first();
 }
@@ -164,17 +180,23 @@ function getLoginButton(page: Page): Locator {
 
 async function closeCmsPopup(page: Page): Promise<void> {
   try {
-    const popup = page.locator(POPUP_SELECTOR).first();
+    const popup = page
+      .getByRole('dialog')
+      .or(page.getByRole('alertdialog'))
+      .or(page.locator(POPUP_SELECTOR))
+      .first();
 
     if (await popup.isVisible().catch(() => false)) {
       const closeButton = popup
-        .locator(
+        .getByRole('button', { name: /close|dismiss/i })
+        .or(popup.getByLabel(/close|dismiss/i))
+        .or(popup.locator(
           'button[aria-label="Close"], ' +
             'button.close, ' +
             '.btn-close, ' +
             '[data-bs-dismiss="modal"], ' +
             '[data-dismiss="modal"]'
-        )
+        ))
         .first();
 
       if (await closeButton.isVisible().catch(() => false)) {
@@ -216,13 +238,14 @@ async function getLoginDiagnostics(
   const cmsNavigationVisible = await isCmsNavigationVisible(page);
 
   const validationMessages = await page
-    .locator(
+    .getByRole('alert')
+    .or(page.locator(
       '.invalid-feedback, ' +
         '.error-message, ' +
         '.alert-danger, ' +
         '[role="alert"], ' +
         '.text-danger'
-    )
+    ))
     .allTextContents()
     .catch(() => []);
 
@@ -549,7 +572,11 @@ export async function openCmsAboutUsDropdown(
   // Before opening the dropdown, ensure the flash-popup-overlay is gone. The CMS renders
   // a flash overlay that intercepts pointer events; a force-remove is required
   // because the MUI component may re-render after closeAwarenessPopup returns.
-  const flashOverlay = page.locator('.flash-popup-overlay:visible').first();
+  const flashOverlay = page
+    .getByRole('dialog')
+    .or(page.getByRole('alertdialog'))
+    .or(page.locator('.flash-popup-overlay:visible'))
+    .first();
   if (await flashOverlay.isVisible({ timeout: 1000 }).catch(() => false)) {
     await closeAwarenessPopup(page);
     // Force-dismiss via keyboard as a last resort.
@@ -557,7 +584,9 @@ export async function openCmsAboutUsDropdown(
     await page.waitForTimeout(500);
   }
 
-  await aboutUsItem.hover();
+  await aboutUsItem.hover().catch(() => {});
+  await aboutUsItem.click().catch(() => {});
+  await page.waitForTimeout(500);
 }
 
 // ============================================================

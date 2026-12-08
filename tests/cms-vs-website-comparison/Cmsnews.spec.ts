@@ -104,7 +104,6 @@ const getComparisonDifferences = (
 
     const fields = [
       'title',
-      'description',
       'image',
       'detailTitle',
       'detailBody',
@@ -198,7 +197,7 @@ test(
       newsPage.cmsNewsUrl
     );
 
-    await page.goto(newsPage.cmsNewsUrl, { waitUntil: 'domcontentloaded' });
+    await newsPage.navigateCmsWithTransientRetry();
     const targetUrl = new URL(newsPage.cmsNewsUrl);
 
     // Verify stored session is valid

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { HomePage } from '../../pages/HomePage';
 
 // =================================================
 // API URLS
@@ -193,16 +194,10 @@ test(
     console.log('STEP 2: OPEN GCTP WEBSITE');
     console.log('========================================');
 
-    await page.goto(
-      'https://gctp.in',
-      {
-        waitUntil: 'networkidle',
-        timeout: 60000,
-      }
-    );
-
+    const homePage = new HomePage(page);
+    const openedWebsiteUrl = await homePage.openWebsiteRoot();
     console.log(
-      `Website opened: ${page.url()}`
+      `Website opened: ${openedWebsiteUrl}`
     );
 
     // =================================================

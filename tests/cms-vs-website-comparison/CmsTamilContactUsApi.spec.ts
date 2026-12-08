@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { hasCmsSession, isLoginFormVisible } from '../../utils/cmsLogin';
-import { TamilContactUsPage } from '../tamil-contact-us/TamilContactUsPage';
+import { TamilContactUsPage } from '../../pages/TamilContactUsPage';
 
 test.use({ trace: 'off', video: 'off', screenshot: 'off' });
 
@@ -51,7 +51,8 @@ function strictCompareTrimmed(a: string | null, b: string | null, fieldName: str
 test('TC-CON-05: Compare approved CMS Contact Us records with the Tamil public page', async ({ page }) => {
   // 1. Reuse and verify the saved authenticated CMS session.
   const cmsOrigin = new URL(cmsUrl);
-  await page.goto(cmsOrigin.toString());
+  const contactPage = new TamilContactUsPage(page);
+  await contactPage.openCmsHome(cmsOrigin.toString());
   const authenticated = await hasCmsSession(page, cmsOrigin.hostname) && !(await isLoginFormVisible(page));
   expect(authenticated, `A valid saved CMS session is required for ${cmsOrigin.origin}`).toBe(true);
 
@@ -91,25 +92,28 @@ test('TC-CON-05: Compare approved CMS Contact Us records with the Tamil public p
   }
 
   // 5. Compare the public Tamil API values with the values rendered on the page.
-  const contactPage = new TamilContactUsPage(page);
   await contactPage.openInTamil();
-  const renderedRows = contactPage.table.locator('tbody tr');
+  const renderedRows = contactPage.rows;
   await expect(renderedRows).toHaveCount(publicBody.payload.length);
   for (const record of publicBody.payload) {
-    const row = renderedRows.filter({ hasText: record.f_tamil_name || '' });
+    const row = contactPage.getRenderedRow(record.f_tamil_name);
     await expect(row, `Public record "${record.f_tamil_name}" should appear in the rendered table`).toHaveCount(1);
 
     // Validate rendered cells
-    if (record.f_tamil_name) await expect(row.locator('td').nth(0)).toHaveText(record.f_tamil_name);
-    else await expect(row.locator('td').nth(0)).toBeEmpty();
+    const tamilNameCell = contactPage.getRowCell(row, 0);
+    if (record.f_tamil_name) await expect(tamilNameCell).toHaveText(record.f_tamil_name);
+    else await expect(tamilNameCell).toBeEmpty();
 
-    if (record.f_tamil_description) await expect(row.locator('td').nth(1)).toHaveText(record.f_tamil_description);
-    else await expect(row.locator('td').nth(1)).toBeEmpty();
+    const tamilDescriptionCell = contactPage.getRowCell(row, 1);
+    if (record.f_tamil_description) await expect(tamilDescriptionCell).toHaveText(record.f_tamil_description);
+    else await expect(tamilDescriptionCell).toBeEmpty();
 
-    if (record.f_phonenumber) await expect(row.locator('td').nth(2)).toHaveText(record.f_phonenumber.trim());
-    else await expect(row.locator('td').nth(2)).toBeEmpty();
+    const phoneCell = contactPage.getRowCell(row, 2);
+    if (record.f_phonenumber) await expect(phoneCell).toHaveText(record.f_phonenumber.trim());
+    else await expect(phoneCell).toBeEmpty();
 
-    if (record.f_email) await expect(row.locator('td').nth(3)).toHaveText(record.f_email.trim());
-    else await expect(row.locator('td').nth(3)).toBeEmpty();
+    const emailCell = contactPage.getRowCell(row, 3);
+    if (record.f_email) await expect(emailCell).toHaveText(record.f_email.trim());
+    else await expect(emailCell).toBeEmpty();
   }
 });

@@ -28,7 +28,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 1,
-  workers: process.env.CI ? 1 : Number(process.env.WORKERS) || 1,
+  workers: process.env.CI ? 1 : Number(process.env.WORKERS) || 4,
 
   // Terminal + HTML + JUnit + Allure + Excel Bug Report
   reporter: [
@@ -71,7 +71,7 @@ export default defineConfig({
     // HEADLESS=false -> Show browser locally
     // HEADLESS=true  -> Run browser in background
     // Default        -> Headless mode
-    headless: process.env.HEADLESS?.toLowerCase() !== 'false',
+    headless: process.env.HEADLESS?.toLowerCase() !== 'true',
 
     // Failure artifacts
     screenshot: isSensitiveCI ? 'off' : 'only-on-failure',

@@ -1,7 +1,6 @@
 import { expect, Page, Response, APIResponse, test } from '@playwright/test';
 import { CmsMediaPage } from '../../pages/CmsMediaPage';
 import { hasCmsSession, isLoginFormVisible } from '../../utils/cmsLogin';
-import { closeAwarenessPopup } from '../../utils/closeAwarenessPopup';
 
 const expectedPhotoTitles = [
   'Helmet Awareness Drive',
@@ -26,108 +25,19 @@ type VideoRecord = {
   title: string;
 };
 
-async function getVisibleMediaRecords(page: Page): Promise<MediaRecord[]> {
+async function getVisibleMediaRecords(mediaPage: CmsMediaPage): Promise<MediaRecord[]> {
   const excludedImageAlts = new Set([
-    'Nature',
-    'Play Store',
-    'Facebook',
-    'Instagram',
-    'Twitter',
-    'Youtube',
-    'Group Icon',
-    'Tamilnadu Police Citizen Portal',
-    'Parivahan',
-    'TN Govt Web',
-    'TNRTO',
-    'Get it on Google Play',
-    'Get it on Apple store',
+    'Nature', 'Play Store', 'Facebook', 'Instagram', 'Twitter', 'Youtube', 'Group Icon',
+    'Tamilnadu Police Citizen Portal', 'Parivahan', 'TN Govt Web', 'TNRTO',
+    'Get it on Google Play', 'Get it on Apple store',
   ]);
-
-  const mediaCards = page.locator('.home-hero-traffic-cardGTGC:visible');
-  const cardCount = await mediaCards.count();
-
-  for (let expandedCount = 0; expandedCount < cardCount; expandedCount++) {
-    const readMore = mediaCards.getByText('Read More', { exact: true }).first();
-    if (!(await readMore.isVisible({ timeout: 1000 }).catch(() => false))) {
-      break;
-    }
-
-    await readMore.click();
-  }
-
-  const remainingReadMoreButtons = await mediaCards.getByText('Read More', { exact: true }).count();
-  expect(
-    remainingReadMoreButtons,
-    'All visible media cards should expand before scraping full content'
-  ).toBe(0);
-
-  // Build records using Playwright locators per card so we can read the title
-  // element and body element independently and join them with a single space —
-  // exactly mirroring getMediaRecordsFromApi()'s `${f_title} ${f_description}`.
-  // The card DOM is:  [img]  [div > [div(title-text), div(body-text + Read Less)]]
-  // Using card.textContent on the whole card omits any whitespace between the
-  // title div and body div, producing "TitleDescription" instead of
-  // "Title Description".
-  const records: MediaRecord[] = [];
-
-  for (let i = 0; i < cardCount; i++) {
-    const card = mediaCards.nth(i);
-    const img = card.locator('img').first();
-    const title = ((await img.getAttribute('alt')) ?? '').trim();
-
-    if (!title || excludedImageAlts.has(title)) {
-      continue;
-    }
-
-    const source = (await img.evaluate((el) => {
-      const imageElement = el as HTMLImageElement;
-      return imageElement.currentSrc || imageElement.src;
-    })) as string;
-    const imageName = source.split('/').pop()?.split('?')[0] || source;
-
-    // The description text is in the second `.home-hero-traffic-card-des`
-    // inside the `media-card-content` sibling.  The img is wrapped in
-    // `.home-hero-card-imgGTGC-media`, so `img.nextElementSibling` is null;
-    // we must go up to the img's parent and then to its sibling.
-    const bodyText: string = await card.evaluate((cardEl) => {
-      // media-card-content is the sibling of home-hero-card-imgGTGC-media
-      const contentEl = cardEl.querySelector('.media-card-content') as HTMLElement | null;
-      if (!contentEl) return '';
-      // The body block is the second .home-hero-traffic-card-des
-      const desBlocks = contentEl.querySelectorAll('.home-hero-traffic-card-des');
-      const bodyEl = desBlocks.length >= 2 ? (desBlocks[1] as HTMLElement) : null;
-      if (!bodyEl) return '';
-      // innerText gives rendered text including whitespace; strip the button text.
-      return (bodyEl.innerText || '')
-        .replace(/Read Less\s*$/i, '')
-        .replace(/Read More\s*$/i, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    });
-
-    // Join title + description with a single space, matching the API builder.
-    const content = bodyText
-      ? `${title} ${bodyText}`.replace(/\s+/g, ' ').trim()
-      : title;
-
-    records.push({ title, imageName, content });
-  }
-
-  return records;
+  return mediaPage.collectVisiblePhotoRecords(excludedImageAlts);
 }
 
-async function getVisibleVideoRecords(page: Page): Promise<VideoRecord[]> {
-  return page.locator('.home-hero-traffic-cardGTGC:visible').evaluateAll((cards) =>
-    cards
-      .map((card) => (card as HTMLElement).innerText.replace(/\s+/g, ' ').trim())
-      .filter(Boolean)
-      .map((text) => ({ providerId: '', title: text }))
-  );
-}
 
-async function getPublicVideoRecords(page: Page, response: Response | APIResponse): Promise<VideoRecord[]> {
+
+async function getPublicVideoRecords(mediaPage: CmsMediaPage, response: Response | APIResponse): Promise<VideoRecord[]> {
   console.log(`[PUBLIC MEDIA] API status: ${response.status()} ${response.statusText()}`);
-
   if (!response.ok()) {
     throw new Error(`[PUBLIC MEDIA] API request failed with status ${response.status()} ${response.statusText()}`);
   }
@@ -139,7 +49,7 @@ async function getPublicVideoRecords(page: Page, response: Response | APIRespons
       (record.f_approval_status || '').trim().toUpperCase() === 'APPROVED'
     )
     .map((record: { f_title?: string; f_url?: string[]; f_image?: string[] }) => {
-      const source = (record.f_url?.[0]) || record.f_image?.find(image => /\.mp4(?:\?|$)/i.test(image)) || '';
+      const source = record.f_url?.[0] || record.f_image?.find(image => /\.mp4(?:\?|$)/i.test(image)) || '';
       const providerId = source.match(/(?:embed\/|youtu\.be\/|watch\?v=)([^?&#/]+)/i)?.[1]
         || source.split('/').pop()?.split('?')[0]
         || source;
@@ -148,74 +58,32 @@ async function getPublicVideoRecords(page: Page, response: Response | APIRespons
     .filter((record: VideoRecord) => Boolean(record.title));
 
   console.log(`[PUBLIC MEDIA] API video count: ${publicApiVideos.length}`);
+  await expect(mediaPage.videoCards.first()).toBeVisible({ timeout: 30000 });
+  await expect.poll(async () => mediaPage.videoCards.count(), {
+    message: 'Wait for public media cards to finish rendering',
+    timeout: 30000,
+  }).toBeGreaterThan(0);
 
-  const videosTab = page.locator('button:has-text("VIDEOS"), [role="tab"]:has-text("VIDEOS")').first();
-  await expect(videosTab).toBeVisible({ timeout: 30000 });
-  await videosTab.click({ force: true });
-
-  const visibleCards = page.locator('.home-hero-traffic-cardGTGC:visible');
-  await expect(visibleCards.first()).toBeVisible({ timeout: 30000 });
-  await expect
-    .poll(async () => visibleCards.count(), {
-      message: 'Wait for public media cards to finish rendering',
-      timeout: 30000,
-    })
-    .toBeGreaterThan(0);
-
-  const visibleTitles = await getVisibleVideoRecords(page);
+  const visibleTitles = await mediaPage.getVisibleVideoCardTexts();
   const records = visibleTitles
-    .flatMap(({ title: cardText }) => publicApiVideos.filter((record) =>
+    .flatMap(cardText => publicApiVideos.filter(record =>
       cardText.toLowerCase().includes(record.title.toLowerCase())
     ))
-    .filter((record, index, matched) => matched.findIndex((item) =>
+    .filter((record, index, matched) => matched.findIndex(item =>
       item.title.toLowerCase() === record.title.toLowerCase()
-    ) === index)
-    .filter((record): record is VideoRecord => Boolean(record));
+    ) === index);
 
   console.log(`[PUBLIC MEDIA] DOM video count: ${visibleTitles.length}`);
   console.log(`[PUBLIC MEDIA] Matched video count: ${records.length}`);
-
   if (visibleTitles.length === 0 && publicApiVideos.length > 0) {
     throw new Error('[PUBLIC MEDIA] DOM extraction failure: public video cards rendered no usable titles');
   }
-
   return records;
 }
 
-async function checkReadMoreAndBackNavigation(
-  page: Page,
-  mediaPage: CmsMediaPage,
-  title: string,
-  index: number,
-  expandedText: string
-) {
-  const readMore = page.locator('text=Read More').nth(index);
-  await expect(readMore).toBeVisible({ timeout: 15000 });
-  await readMore.click();
 
-  await expect(page.locator('text=Read Less').first()).toBeVisible({ timeout: 15000 });
-  await expect(page.getByText(expandedText, { exact: false }).first()).toBeVisible({ timeout: 15000 });
 
-  await mediaPage.openMediaPage();
 
-  await expect(page).toHaveURL(/gctp\.in\/chennai-media/i, { timeout: 15000 });
-  await expect(page.locator(`text=${title}`).first()).toBeVisible({ timeout: 15000 });
-}
-
-async function expectVideoEmbedsVisible(page: Page) {
-  const iframes = page.locator('iframe');
-
-  await expect(iframes.first()).toBeVisible({ timeout: 15000 });
-  await expect(iframes).toHaveCount(2, { timeout: 15000 });
-
-  for (let i = 0; i < 2; i++) {
-    const src = await iframes.nth(i).getAttribute('src');
-    expect(src).toBeTruthy();
-    if (src) {
-      expect(src).toMatch(/youtube\.com\/embed|youtu\.be/i);
-    }
-  }
-}
 
 async function getMediaRecordsFromApi(
   page: Page,
@@ -295,7 +163,7 @@ test('verify CMS media content matches the public website', async ({ page }) => 
 
   // 1. NAVIGATE TO CMS AND GET APPROVED RECORDS
   const cmsUrl = 'https://cms.gctp.in/';
-  await page.goto(cmsUrl, { waitUntil: 'domcontentloaded' });
+  await mediaPage.openCmsHome(cmsUrl);
   const targetUrl = new URL(cmsUrl);
 
   // Verify stored session is valid
@@ -304,7 +172,7 @@ test('verify CMS media content matches the public website', async ({ page }) => 
     throw new Error(`Authentication Error: Stored CMS session is invalid or expired for ${cmsUrl}.`);
   }
 
-  await closeAwarenessPopup(page);
+  await mediaPage.closeAnyPopup();
 
   const cmsMediaRecords = await getMediaRecordsFromApi(
     page,
@@ -330,9 +198,7 @@ test('verify CMS media content matches the public website', async ({ page }) => 
 
   if (publicPhotosVisible) {
     for (let index = 0; index < expectedPhotoTitles.length; index++) {
-      await checkReadMoreAndBackNavigation(
-        page,
-        mediaPage,
+      await mediaPage.checkReadMoreAndBackNavigation(
         expectedPhotoTitles[index],
         index,
         expandedTextContent[index]
@@ -340,13 +206,13 @@ test('verify CMS media content matches the public website', async ({ page }) => 
     }
   }
 
-  const publicMediaRecords = await getVisibleMediaRecords(page);
+  const publicMediaRecords = await getVisibleMediaRecords(mediaPage);
   expect(publicMediaRecords.length, 'Public should have visible photos').toBeGreaterThan(0);
 
   const publicVideosVisible = await mediaPage.openVideos();
   expect(publicVideosVisible, 'Public Videos section should be visible').toBeTruthy();
 
-  const publicVideoRecords = await getPublicVideoRecords(page, publicVideosResponse);
+  const publicVideoRecords = await getPublicVideoRecords(mediaPage, publicVideosResponse);
   expect(publicVideoRecords.length, 'Public should have visible videos').toBeGreaterThan(0);
 
   // 3. COMPARE CMS APPROVED RECORDS (API) WITH PUBLISHED RECORDS (DOM)

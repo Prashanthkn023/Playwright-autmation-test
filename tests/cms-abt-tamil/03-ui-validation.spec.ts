@@ -17,16 +17,20 @@ test.describe('Tamil CMS ABT - UI Validation', () => {
       'UI'
     );
 
-    await expect(page.locator('.GCTPImg')).toBeVisible();
-    await abtPage.expectImagesLoaded('.GCTPImg, .home-hero-card-imgGTGC > img', 'GCTP Images Loaded', 'UI');
+    await expect(abtPage.gctpImages).toBeVisible();
+    await abtPage.expectImagesLoaded(
+      abtPage.gctpImages.or(abtPage.updateCardImages),
+      'GCTP Images Loaded',
+      'UI'
+    );
 
-    const updateCards = page.locator('.home-hero-card-imgGTGC > img');
+    const updateCards = abtPage.updateCardImages;
     await expect(updateCards).toHaveCount(3);
     for (let index = 0; index < 3; index++) {
       await expect(updateCards.nth(index)).toBeVisible();
     }
 
-    const updateDescriptions = page.locator('.home-hero-traffic-card-des');
+    const updateDescriptions = abtPage.updateDescriptions;
     await expect(updateDescriptions).toHaveCount(3);
     for (let index = 0; index < 3; index++) {
       await expect(updateDescriptions.nth(index)).not.toBeEmpty();
@@ -40,8 +44,8 @@ test.describe('Tamil CMS ABT - UI Validation', () => {
       'UI'
     );
 
-    await expect(page.locator('.CopPolice')).toBeVisible();
-    await abtPage.expectImagesLoaded('img.CopPolice, .CopPolice img', 'Commissioner Images Loaded', 'UI');
+    await expect(abtPage.commissionerImages.first()).toBeVisible();
+    await abtPage.expectImagesLoaded(abtPage.commissionerImages, 'Commissioner Images Loaded', 'UI');
 
     // Additional COP Page UI
     await abtPage.openTamilAboutUsPage(
@@ -51,8 +55,8 @@ test.describe('Tamil CMS ABT - UI Validation', () => {
       'UI'
     );
 
-    await expect(page.locator('.addcopPolice')).toBeVisible();
-    await abtPage.expectImagesLoaded('img.addcopPolice, .addcopPolice img', 'Additional COP Images Loaded', 'UI');
+    await expect(abtPage.additionalCopImages.first()).toBeVisible();
+    await abtPage.expectImagesLoaded(abtPage.additionalCopImages, 'Additional COP Images Loaded', 'UI');
 
     // Organogram Page UI
     await abtPage.openTamilAboutUsPage(
@@ -62,11 +66,11 @@ test.describe('Tamil CMS ABT - UI Validation', () => {
       'UI'
     );
 
-    const maintenanceMessage = page.getByText('Organisational structure updates in progress');
+    const maintenanceMessage = abtPage.organogramMaintenanceMessage;
     if (await maintenanceMessage.isVisible()) {
       console.log('[UNAVAILABLE VALIDATION] Organogram content is currently under maintenance. Validation skipped as content is unavailable.');
     } else {
-      const organogramItems = page.locator('li:visible');
+      const organogramItems = abtPage.organogramItems;
       await expect(organogramItems).not.toHaveCount(0);
 
       const emptyOrganogramItems = await organogramItems.evaluateAll((items) =>

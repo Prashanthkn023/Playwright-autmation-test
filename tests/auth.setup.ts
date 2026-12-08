@@ -1,5 +1,10 @@
 import { test as setup, expect } from '@playwright/test';
-import { loginToConfiguredCms, hasCmsSession, isLoginFormVisible } from '../utils/cmsLogin';
+import {
+  loginToConfiguredCms,
+  hasCmsSession,
+  isCmsNavigationVisible,
+  isLoginFormVisible,
+} from '../utils/cmsLogin';
 import fs from 'fs';
 import path from 'path';
 
@@ -82,18 +87,17 @@ setup('authenticate CMS session', async ({ page, browser }) => {
     });
 
     // 1. Verify the login form is absent
-    const usernameField = freshPage.locator('input[name="username"], input[type="email"]').first();
-    const isLoginVisible = await usernameField.isVisible().catch(() => false);
+    const isLoginVisible = await isLoginFormVisible(freshPage);
 
     if (isLoginVisible) {
        throw new Error('Verification FAILED: Login form is still visible in the fresh context.');
     }
     console.log('Verification: Login form is absent.');
 
-    // 2. Verify authenticated CMS navigation is visible
-    // This selector is from utils/cmsLogin.ts:isCmsNavigationVisible
-    const cmsNav = freshPage.locator('nav a[href*="-Cms"], nav a[href*="news"], nav a[href*="contact"], nav a[href*="city"]').first();
-    await expect(cmsNav).toBeVisible({ timeout: 30000 });
+    // 2. Verify authenticated CMS navigation is visible.
+    await expect.poll(() => isCmsNavigationVisible(freshPage), {
+      timeout: 30000,
+    }).toBeTruthy();
 
     console.log('Verification: Authenticated CMS navigation is visible.');
     console.log('PASS: Centralized CMS authentication verified successfully.');

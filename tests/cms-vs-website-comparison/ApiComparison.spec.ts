@@ -1,10 +1,10 @@
 import {
   expect,
-  Locator,
   Page,
   Response,
   test,
 } from '@playwright/test';
+import { CmsModuleNavigationPage } from '../../pages/CmsModuleNavigationPage';
 
 
 // =================================================
@@ -135,268 +135,11 @@ const modules: ModuleLink[] = [
 
 ];
 
-
-// =================================================
-// FIND FIRST VISIBLE LOCATOR
-// =================================================
-
-async function getFirstVisibleLocator(
-  locator: Locator
-): Promise<Locator | null> {
-
-  const count: number =
-    await locator.count();
-
-
-  for (
-    let i = 0;
-    i < count;
-    i++
-  ) {
-
-    const element: Locator =
-      locator.nth(i);
-
-
-    const visible: boolean =
-      await element
-        .isVisible()
-        .catch(() => false);
-
-
-    if (visible) {
-
-      return element;
-
-    }
-
-  }
-
-
-  return null;
-
+function isSuccessfulStatus(status: number): boolean {
+  return (status >= 200 && status < 300) || status === 304;
 }
 
-
-// =================================================
-// CLOSE AWARENESS POPUP
-// =================================================
-
-async function closeAwarenessPopup(
-  page: Page
-): Promise<void> {
-
-  await page.waitForTimeout(
-    500
-  );
-
-
-  const awarenessText: Locator =
-    page.getByText(
-      'AWARENESS',
-      {
-        exact: true,
-      }
-    );
-
-
-  const popupVisible: boolean =
-    await awarenessText
-      .isVisible()
-      .catch(() => false);
-
-
-  if (!popupVisible) {
-
-    return;
-
-  }
-
-
-  const closeSelectors: string[] = [
-
-    '[aria-label="Close"]',
-
-    '[aria-label="close"]',
-
-    '[title="Close"]',
-
-    '[title="close"]',
-
-    '.btn-close',
-
-    '.close',
-
-    'button.close',
-
-    'button[class*="close"]',
-
-    'button[class*="Close"]',
-
-  ];
-
-
-  for (
-    const selector
-    of closeSelectors
-  ) {
-
-    const buttons: Locator =
-      page.locator(
-        selector
-      );
-
-
-    const count: number =
-      await buttons.count();
-
-
-    for (
-      let i = 0;
-      i < count;
-      i++
-    ) {
-
-      const button: Locator =
-        buttons.nth(i);
-
-
-      const visible: boolean =
-        await button
-          .isVisible()
-          .catch(() => false);
-
-
-      if (!visible) {
-
-        continue;
-
-      }
-
-
-      try {
-
-        await button.click(
-          {
-            force: true,
-            timeout: 3000,
-          }
-        );
-
-
-        await page.waitForTimeout(
-          300
-        );
-
-
-        const stillVisible: boolean =
-          await awarenessText
-            .isVisible()
-            .catch(() => false);
-
-
-        if (!stillVisible) {
-
-          return;
-
-        }
-
-      } catch {
-
-        // Silent
-
-      }
-
-    }
-
-  }
-
-
-  const closeButton: Locator =
-    page.getByRole(
-      'button',
-      {
-        name:
-          /close|dismiss|cancel/i,
-      }
-    );
-
-
-  const visibleCloseButton:
-    Locator | null =
-
-      await getFirstVisibleLocator(
-        closeButton
-      );
-
-
-  if (
-    visibleCloseButton !== null
-  ) {
-
-    try {
-
-      await visibleCloseButton.click(
-        {
-          force: true,
-        }
-      );
-
-
-      await page.waitForTimeout(
-        300
-      );
-
-
-      return;
-
-    } catch {
-
-      // Silent
-
-    }
-
-  }
-
-
-  await page.keyboard
-    .press('Escape')
-    .catch(() => {});
-
-
-  await page.waitForTimeout(
-    300
-  );
-
-}
-
-
-// =================================================
-// CHECK SUCCESS STATUS
-// =================================================
-
-function isSuccessfulStatus(
-  status: number
-): boolean {
-
-  return (
-
-    (
-      status >= 200 &&
-      status < 300
-    )
-
-    ||
-
-    status === 304
-
-  );
-
-}
-
-function isKnownOptionalCityMapFailure(
-  response: ApiResult
-): boolean {
+function isKnownOptionalCityMapFailure(response: ApiResult): boolean {
   return (
     response.status === 404 &&
     response.method === 'GET' &&
@@ -404,262 +147,18 @@ function isKnownOptionalCityMapFailure(
   );
 }
 
-
-// =================================================
-// CHECK API TYPE
-// =================================================
-
-function isTargetApi(
-  response: Response
-): boolean {
-
-  const resourceType: string =
-    response
-      .request()
-      .resourceType();
-
-
-  return (
-
-    resourceType === 'xhr'
-
-    ||
-
-    resourceType === 'fetch'
-
-  );
-
+function isTargetApi(response: Response): boolean {
+  const resourceType = response.request().resourceType();
+  return resourceType === 'xhr' || resourceType === 'fetch';
 }
 
-
-// =================================================
-// WAIT FOR API REQUESTS
-// =================================================
-
-async function waitForApis(
-  page: Page
-): Promise<void> {
-
+async function waitForApis(page: Page): Promise<void> {
   try {
-
-    await page.waitForLoadState(
-      'networkidle',
-      {
-        timeout: 10000,
-      }
-    );
-
+    await page.waitForLoadState('domcontentloaded', { timeout: 10000 });
   } catch {
-
-    // Silent
-
+    // API validation continues after the load timeout.
   }
-
-
-  await page.waitForTimeout(
-    2000
-  );
-
-}
-
-
-// =================================================
-// NAVIGATE TO NORMAL MODULE
-// =================================================
-
-async function navigateToNormalModule(
-  page: Page,
-
-  module: ModuleLink
-
-): Promise<void> {
-
-  await page.goto(
-    homeUrl,
-
-    {
-      waitUntil:
-        'domcontentloaded',
-    }
-  );
-
-
-  await page.waitForTimeout(
-    1500
-  );
-
-  await closeAwarenessPopup(
-    page
-  );
-
-
-  const linkLocator: Locator =
-    page.getByRole(
-      'link',
-      {
-        name:
-          module.linkName,
-
-        exact:
-          true,
-      }
-    );
-
-
-  await linkLocator
-    .first()
-    .waitFor(
-      {
-        state:
-          'visible',
-
-        timeout:
-          30000,
-      }
-    )
-    .catch(() => {});
-
-
-  const visibleLink:
-    Locator | null =
-
-      await getFirstVisibleLocator(
-        linkLocator
-      );
-
-
-  if (
-    visibleLink === null
-  ) {
-
-    throw new Error(
-      'Navigation link not found: ' +
-      module.name
-    );
-
-  }
-
-
-  await visibleLink
-    .scrollIntoViewIfNeeded();
-
-
-  await visibleLink.click();
-
-
-  await page.waitForTimeout(
-    1000
-  );
-
-
-  await closeAwarenessPopup(
-    page
-  );
-
-}
-
-
-// =================================================
-// NAVIGATE TO ABOUT US MODULE
-// =================================================
-
-async function navigateToAboutUsModule(
-  page: Page,
-
-  module: ModuleLink
-
-): Promise<void> {
-
-  await closeAwarenessPopup(
-    page
-  );
-
-
-  const aboutUsLocator: Locator =
-    page.getByText(
-      'About Us',
-      {
-        exact: true,
-      }
-    );
-
-
-  const visibleAboutUs:
-    Locator | null =
-
-      await getFirstVisibleLocator(
-        aboutUsLocator
-      );
-
-
-  if (
-    visibleAboutUs === null
-  ) {
-
-    throw new Error(
-      'About Us dropdown not found'
-    );
-
-  }
-
-
-  await visibleAboutUs.click(
-    {
-      force: true,
-    }
-  );
-
-
-  await page.waitForTimeout(
-    500
-  );
-
-
-  const sectionLocator: Locator =
-    page.getByText(
-      module.linkName,
-      {
-        exact: true,
-      }
-    );
-
-
-  const visibleSection:
-    Locator | null =
-
-      await getFirstVisibleLocator(
-        sectionLocator
-      );
-
-
-  if (
-    visibleSection === null
-  ) {
-
-    throw new Error(
-      'About Us section not found: ' +
-      module.name
-    );
-
-  }
-
-
-  await visibleSection
-    .scrollIntoViewIfNeeded();
-
-
-  await visibleSection.click();
-
-
-  await page.waitForTimeout(
-    1000
-  );
-
-
-  await closeAwarenessPopup(
-    page
-  );
-
+  await page.waitForTimeout(2000);
 }
 
 
@@ -825,6 +324,7 @@ test(
 
     const responses:
       ApiResult[] = [];
+    const moduleNavigationPage = new CmsModuleNavigationPage(page);
 
 
     // =============================================
@@ -923,27 +423,7 @@ test(
         module.name ===
         'Home'
       ) {
-
-        await page.goto(
-
-          homeUrl,
-
-          {
-            waitUntil:
-              'domcontentloaded',
-          }
-
-        );
-
-
-        await page.waitForTimeout(
-          1500
-        );
-
-
-        await closeAwarenessPopup(
-          page
-        );
+        await moduleNavigationPage.openHome(homeUrl);
 
       }
 
@@ -956,13 +436,11 @@ test(
         module.aboutUs ===
         true
       ) {
-
-        await navigateToAboutUsModule(
-
-          page,
-
-          module
-
+        await moduleNavigationPage.openModule(
+          homeUrl,
+          module.name,
+          module.linkName,
+          true
         );
 
       }
@@ -973,13 +451,11 @@ test(
       // ===========================================
 
       else {
-
-        await navigateToNormalModule(
-
-          page,
-
-          module
-
+        await moduleNavigationPage.openModule(
+          homeUrl,
+          module.name,
+          module.linkName,
+          false
         );
 
       }

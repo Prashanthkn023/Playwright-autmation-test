@@ -9,8 +9,8 @@ test.describe('Tamil Home Module – 03 UI Validation', () => {
     await cmsTamil.verifyTamilLanguageSelected();
   });
 
-  test('Verify home page content character count and Tamil script', async ({ cmsTamil, page }) => {
-    const bodyText = await page.locator('body').innerText();
+  test('Verify home page content character count and Tamil script', async ({ cmsTamil }) => {
+    const bodyText = await cmsTamil.getTamilHomeBodyText();
     const normalizedText = bodyText.replace(/\s+/g, ' ').trim();
     expect(normalizedText.length).toBeGreaterThan(100);
     expect(normalizedText).toMatch(/[஀-௿]/);

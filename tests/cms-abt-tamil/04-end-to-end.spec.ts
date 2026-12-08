@@ -19,7 +19,7 @@ test.describe('Tamil CMS ABT - End-to-End Validation', () => {
       'E2E'
     );
     await abtPage.expectTamilPageContent('E2E GCTP Content Completeness', 'E2E');
-    await expect(page.locator('.GCTPImg')).toBeVisible();
+    await expect(abtPage.gctpImages).toBeVisible();
 
     // Step 3: Navigate to Commissioner page & verify
     await abtPage.openTamilAboutUsPage(
@@ -29,7 +29,7 @@ test.describe('Tamil CMS ABT - End-to-End Validation', () => {
       'E2E'
     );
     await abtPage.expectTamilPageContent('E2E Commissioner Content Completeness', 'E2E');
-    await expect(page.locator('.CopPolice')).toBeVisible();
+    await expect(abtPage.commissionerImages.first()).toBeVisible();
 
     // Step 4: Navigate to Additional COP page & verify
     await abtPage.openTamilAboutUsPage(
@@ -39,7 +39,7 @@ test.describe('Tamil CMS ABT - End-to-End Validation', () => {
       'E2E'
     );
     await abtPage.expectTamilPageContent('E2E Additional COP Content Completeness', 'E2E');
-    await expect(page.locator('.addcopPolice')).toBeVisible();
+    await expect(abtPage.additionalCopImages.first()).toBeVisible();
 
     // Step 5: Navigate to Organogram & verify
     await abtPage.openTamilAboutUsPage(
@@ -50,7 +50,7 @@ test.describe('Tamil CMS ABT - End-to-End Validation', () => {
     );
     await abtPage.expectTamilPageContent('E2E Organogram Content Completeness', 'E2E');
 
-    const organogramItems = page.locator('li:visible');
+    const organogramItems = abtPage.organogramItems;
     await expect(organogramItems).not.toHaveCount(0);
   });
 });

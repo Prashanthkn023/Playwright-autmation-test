@@ -1,8 +1,12 @@
 import { test, expect } from '../fixtures/baseTest';
 import { CONFIG } from './testData';
-import { loginToCms, getCredentials } from '../utils/cmsLogin';
+import { getCredentials } from '../utils/cmsLogin';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
 import path from 'path';
+import { CmsLoginPage } from '../pages/CmsLoginPage';
+import { CmsNewsEditorPage } from '../pages/CmsNewsEditorPage';
+import { CmsMediaPage } from '../pages/CmsMediaPage';
+import { SearchPage } from '../pages/SearchPage';
 
 const ALLOW_PRODUCTION_SUBMISSIONS = process.env.ALLOW_PRODUCTION_SUBMISSIONS === 'true';
 
@@ -11,42 +15,40 @@ test.describe('Negative Testing Suite', () => {
   test.describe('CMS Login Negative Tests', () => {
     test('NEG-01: Incorrect username should be rejected', async ({ page }) => {
       // Expected: Error message or authentication failure when username is incorrect
-      await page.goto('https://cms.gctp.in/chennai-home', { waitUntil: 'domcontentloaded' });
-      await closeAwarenessPopup(page);
-
-      await page.locator('input[type="email"], input[name="username"]').first().fill('invalid_user_xyz@gctp.in');
-      await page.locator('input[type="password"]').first().fill('WrongPassword123');
+      const loginPage = new CmsLoginPage(page);
+      await loginPage.navigateTo('https://cms.gctp.in/chennai-home');
+      await loginPage.enterEmail('invalid_user_xyz@gctp.in');
+      await loginPage.enterPassword('WrongPassword123');
 
       const responsePromise = page.waitForResponse(
         r => r.url().includes('/api/fusion-configuration-service/users/login'),
         { timeout: 15000 }
       ).catch(() => null);
 
-      await page.getByRole('button', { name: /^login$/i }).first().click();
+      await loginPage.clickLogin();
       const response = await responsePromise;
 
       if (response) {
         expect(response.status()).not.toBe(200);
       } else {
-        const errorText = await page.locator('.alert-danger, .invalid-feedback, [role="alert"]').textContent().catch(() => '');
+        const errorText = await loginPage.loginErrorText.textContent().catch(() => '');
         expect(errorText || page.url()).toBeTruthy();
       }
     });
 
     test('NEG-02: Incorrect password should be rejected', async ({ page }) => {
       // Expected: Authentication failure when password is incorrect
-      await page.goto('https://cms.gctp.in/chennai-home', { waitUntil: 'domcontentloaded' });
-      await closeAwarenessPopup(page);
-
-      await page.locator('input[type="email"], input[name="username"]').first().fill('admin@gctp.in');
-      await page.locator('input[type="password"]').first().fill('IncorrectPassword!999');
+      const loginPage = new CmsLoginPage(page);
+      await loginPage.navigateTo('https://cms.gctp.in/chennai-home');
+      await loginPage.enterEmail('admin@gctp.in');
+      await loginPage.enterPassword('IncorrectPassword!999');
 
       const responsePromise = page.waitForResponse(
         r => r.url().includes('/api/fusion-configuration-service/users/login'),
         { timeout: 15000 }
       ).catch(() => null);
 
-      await page.getByRole('button', { name: /^login$/i }).first().click();
+      await loginPage.clickLogin();
       const response = await responsePromise;
 
       if (response) {
@@ -56,11 +58,9 @@ test.describe('Negative Testing Suite', () => {
 
     test('NEG-03: Empty username and password should be rejected', async ({ page }) => {
       // Expected: Validation error or button disabled for empty credentials
-      await page.goto('https://cms.gctp.in/chennai-home', { waitUntil: 'domcontentloaded' });
-      await closeAwarenessPopup(page);
-
-      const loginButton = page.getByRole('button', { name: /^login$/i }).first();
-      await loginButton.click();
+      const loginPage = new CmsLoginPage(page);
+      await loginPage.navigateTo('https://cms.gctp.in/chennai-home');
+      await loginPage.clickLogin();
 
       // Verify user remains on login page or validation error is shown
       expect(page.url()).toContain('chennai-home');
@@ -177,9 +177,8 @@ test.describe('Negative Testing Suite', () => {
       await complaint.uploadComplaintFile(pdfPath);
 
       // Verify UI validation error or toast message showing unsupported file type / rejection
-      const errorToast = page.locator('.MuiAlert-message, .alert-danger, .invalid-feedback, [role="alert"]').first();
-      await expect(errorToast).toBeVisible({ timeout: 5000 });
-      const errorText = await errorToast.textContent();
+      await expect(complaint.toastMessage).toBeVisible({ timeout: 5000 });
+      const errorText = await complaint.toastMessage.textContent();
       expect(errorText).toMatch(/format|type|supported|invalid|pdf|jpg|png|image/i);
     });
 
@@ -218,14 +217,12 @@ test.describe('Negative Testing Suite', () => {
         }
       });
 
-      await page.goto(CONFIG.SEARCH_URL, { waitUntil: 'domcontentloaded' });
+      const searchPage = new SearchPage(page);
+      await searchPage.open(CONFIG.SEARCH_URL);
       await closeAwarenessPopup(page);
 
-      const searchInput = page.locator('input[placeholder*="Search" i]').first();
-      if (await searchInput.isVisible().catch(() => false)) {
-        await searchInput.fill('!@#$%^&*()_+<>?//\\');
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(2000);
+      if (await searchPage.searchInput.isVisible().catch(() => false)) {
+        await searchPage.search('!@#$%^&*()_+<>?//\\', 2000);
       }
 
       expect(http500Count).toBe(0);
@@ -238,17 +235,16 @@ test.describe('Negative Testing Suite', () => {
       if (!ALLOW_PRODUCTION_SUBMISSIONS) {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
-      await page.goto(CONFIG.CMS_MEDIA_URL, { waitUntil: 'domcontentloaded' });
       const { username, password } = getCredentials();
-      await loginToCms(page, CONFIG.CMS_URL, username, password);
+      const mediaPage = new CmsMediaPage(page);
+      await mediaPage.prepareCmsEditor(CONFIG.CMS_MEDIA_URL, CONFIG.CMS_URL, username, password);
       // Verify validation when invalid video URL is entered
-      const urlInput = page.locator('input[name*="url" i], input[placeholder*="url" i]').first();
-      if (await urlInput.isVisible().catch(() => false)) {
-        await urlInput.fill('not-a-valid-url');
-        const saveBtn = page.getByRole('button', { name: /save|submit/i }).first();
-        if (await saveBtn.isVisible().catch(() => false)) {
-          await saveBtn.click();
-          await expect(page.locator('.invalid-feedback, .text-danger, [role="alert"]')).toBeVisible({ timeout: 5000 }).catch(() => {});
+      if (await mediaPage.cmsVideoUrlInput.isVisible().catch(() => false)) {
+        await mediaPage.enterCmsVideoUrl('not-a-valid-url');
+        if (await mediaPage.cmsSaveButton.isVisible().catch(() => false)) {
+          await mediaPage.saveCmsEntry();
+          await expect(mediaPage.cmsValidationMessage)
+            .toBeVisible({ timeout: 5000 }).catch(() => {});
         }
       }
     });
@@ -259,16 +255,14 @@ test.describe('Negative Testing Suite', () => {
       if (!ALLOW_PRODUCTION_SUBMISSIONS) {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
-      await page.goto(CONFIG.CMS_NEWS_URL, { waitUntil: 'domcontentloaded' });
       const { username, password } = getCredentials();
-      await loginToCms(page, CONFIG.CMS_URL, username, password);
+      const newsEditor = new CmsNewsEditorPage(page);
+      await newsEditor.prepareForEditing(CONFIG.CMS_NEWS_URL, CONFIG.CMS_URL, username, password);
 
-      const saveBtn = page.getByRole('button', { name: /save|publish|submit/i }).first();
-      if (await saveBtn.isVisible().catch(() => false)) {
-        await saveBtn.click();
+      if (await newsEditor.saveButton.isVisible().catch(() => false)) {
+        await newsEditor.attemptSave();
         // Verify mandatory-field validation appears and no news is published
-        const errorMsg = page.locator('.invalid-feedback, .text-danger, [role="alert"]').first();
-        await expect(errorMsg).toBeVisible({ timeout: 5000 }).catch(() => {});
+        await expect(newsEditor.validationMessage).toBeVisible({ timeout: 5000 }).catch(() => {});
       }
     });
   });

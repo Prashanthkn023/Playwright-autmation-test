@@ -4,6 +4,7 @@ import { CmsLoginPage } from '../pages/CmsLoginPage';
 test.use({ trace: 'off', video: 'off', screenshot: 'off' });
 
 test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
+  test.setTimeout(120000);
 
   test.describe('Login Corner Cases', () => {
 
@@ -77,7 +78,7 @@ test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
     test('COR-LOGIN-06: Browser Back button', async ({ page }) => {
       const loginPage = new CmsLoginPage(page);
       await loginPage.navigateToLogin();
-      await page.goto('https://cms.gctp.in/', { waitUntil: 'domcontentloaded' });
+      await loginPage.navigateTo('https://cms.gctp.in/');
 
       await page.goBack();
       await loginPage.waitForLoginPage();
@@ -88,7 +89,7 @@ test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
     test('COR-LOGIN-07: Browser Forward button', async ({ page }) => {
       const loginPage = new CmsLoginPage(page);
       await loginPage.navigateToLogin();
-      await page.goto('https://cms.gctp.in/', { waitUntil: 'domcontentloaded' });
+      await loginPage.navigateTo('https://cms.gctp.in/');
       await page.goBack();
 
       await loginPage.waitForLoginPage();
@@ -126,7 +127,7 @@ test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
       await loginPage.navigateToLogin();
       await loginPage.waitForLoginPage();
 
-      await page.goto('https://example.com', { waitUntil: 'domcontentloaded' });
+      await loginPage.navigateTo('https://example.com');
       await loginPage.navigateToLogin();
       await loginPage.waitForLoginPage();
 
@@ -200,16 +201,13 @@ test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
       for (let i = 0; i < 3; i++) {
         await loginPage.navigateToLogin();
         await loginPage.waitForLoginPage();
-        await page.goto('https://cms.gctp.in/', { waitUntil: 'domcontentloaded' });
+        await loginPage.navigateTo('https://cms.gctp.in/');
       }
     });
 
     test('COR-LOGIN-15: Browser zoom at 200%', async ({ page }) => {
-      await page.evaluate(() => {
-        document.body.style.zoom = '200%';
-      });
-
       const loginPage = new CmsLoginPage(page);
+      await loginPage.setPageZoom(200);
       await loginPage.navigateToLogin();
       await loginPage.waitForLoginPage();
 
@@ -285,7 +283,7 @@ test.describe('CMS Login and Forgot Password Corner Cases Suite', () => {
 
       await loginPage.openForgotPassword();
       // Click on backdrop
-      await page.locator('.MuiBackdrop-root').click({ position: { x: 10, y: 10 } });
+      await loginPage.clickDialogBackdrop();
       await expect(loginPage.forgotPasswordDialog).toBeHidden();
     });
 

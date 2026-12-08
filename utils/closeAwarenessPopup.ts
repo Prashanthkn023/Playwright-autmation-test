@@ -11,7 +11,10 @@ export async function closeAwarenessPopup(page: Page): Promise<void> {
   closingPromise = (async () => {
     const overlay = page.locator('.flash-popup-overlay').first();
     const popup = page.locator('.flash-popup').first();
-    const closeBtn = popup.locator('.flash-close-btn').first();
+    const closeBtn = popup
+      .getByRole('button', { name: /close|dismiss/i })
+      .or(popup.locator('.flash-close-btn'))
+      .first();
 
     // The awareness popup is injected asynchronously after page navigation.
     // Give it a brief chance to appear before declaring the page unobstructed;
@@ -42,7 +45,7 @@ export async function closeAwarenessPopup(page: Page): Promise<void> {
         } catch (error: unknown) {
           const errorMessage = error instanceof Error ? error.message : String(error);
           if (!errorMessage.includes('detached') && !errorMessage.includes('hidden')) {
-            throw error;
+            await page.keyboard.press('Escape');
           }
         }
       } else {

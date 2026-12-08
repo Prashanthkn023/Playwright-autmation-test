@@ -1,4 +1,5 @@
 import { test as setup, expect } from '@playwright/test';
+import { SupervisorDashboardPage } from '../pages/SupervisorDashboardPage';
 import { SupervisorLoginPage } from '../pages/SupervisorLoginPage';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
 import fs from 'fs';
@@ -41,8 +42,10 @@ setup('authenticate supervisor session', async ({ page, browser }) => {
         waitUntil: 'domcontentloaded',
         timeout: 15000
       });
-      const approvalListVisible = await existingPage.locator('text=APPROVAL LIST').first().isVisible().catch(() => false);
-      const isLoginVisible = await existingPage.locator('input[type="password"]').first().isVisible().catch(() => false);
+      const existingDashboard = new SupervisorDashboardPage(existingPage);
+      const existingLoginPage = new SupervisorLoginPage(existingPage);
+      const approvalListVisible = await existingDashboard.approvalHeading.isVisible().catch(() => false);
+      const isLoginVisible = await existingLoginPage.passwordInput.isVisible().catch(() => false);
       const isValid = approvalListVisible && !isLoginVisible;
       await existingContext.close();
 
@@ -58,10 +61,11 @@ setup('authenticate supervisor session', async ({ page, browser }) => {
 
   console.log(`Navigating to supervisor view at: ${supervisorUrl}`);
   const loginPage = new SupervisorLoginPage(page);
+  const dashboardPage = new SupervisorDashboardPage(page);
   await loginPage.navigateToSupervisorLogin();
 
   // Check if session is already active in current context
-  const approvalListVisible = await page.locator('text=APPROVAL LIST').first().isVisible().catch(() => false);
+  const approvalListVisible = await dashboardPage.approvalHeading.isVisible().catch(() => false);
 
   if (approvalListVisible) {
     console.log('Supervisor dashboard is already visible. Skipping login form submission.');
@@ -72,7 +76,7 @@ setup('authenticate supervisor session', async ({ page, browser }) => {
 
     // Wait for successful login & redirection/element presence
     await expect(page).toHaveURL(/chennai-supervisorview/, { timeout: 30000 });
-    await expect(page.locator('text=APPROVAL LIST').first()).toBeVisible({ timeout: 30000 });
+    await expect(dashboardPage.approvalHeading).toBeVisible({ timeout: 30000 });
   }
 
   await closeAwarenessPopup(page);
@@ -94,12 +98,14 @@ setup('authenticate supervisor session', async ({ page, browser }) => {
       timeout: 120000
     });
 
-    const isLoginVisible = await freshPage.locator('input[type="password"]').first().isVisible().catch(() => false);
+    const freshLoginPage = new SupervisorLoginPage(freshPage);
+    const freshDashboardPage = new SupervisorDashboardPage(freshPage);
+    const isLoginVisible = await freshLoginPage.passwordInput.isVisible().catch(() => false);
     if (isLoginVisible) {
       throw new Error('Verification FAILED: Login form is still visible in fresh supervisor context.');
     }
 
-    await expect(freshPage.locator('text=APPROVAL LIST').first()).toBeVisible({ timeout: 30000 });
+    await expect(freshDashboardPage.approvalHeading).toBeVisible({ timeout: 30000 });
     console.log('PASS: Centralized supervisor authentication verified successfully.');
 
     if (fs.existsSync(tempAuthFile)) {

@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { CmsCityPage } from '../../pages/CmsCityPage';
-import { closeAwarenessPopup } from '../../utils/closeAwarenessPopup';
 import { hasCmsSession, isLoginFormVisible } from '../../utils/cmsLogin';
 
 const cmsUrl = process.env.CMS_BASE_URL || 'https://cms.gctp.in/';
@@ -14,7 +13,7 @@ test('verify CMS City Profile content with published website', async ({ page }) 
   const cityPage = new CmsCityPage(page);
 
   // Read expected content from the CMS.
-  await page.goto(cmsUrl, { waitUntil: 'domcontentloaded' });
+  await cityPage.openCmsHome(cmsUrl);
   const targetUrl = new URL(cmsUrl);
 
   // Verify stored session is valid
@@ -39,8 +38,7 @@ test('verify CMS City Profile content with published website', async ({ page }) 
   const expectedAttraction3Description = await cityPage.getAttraction3Description();
 
   // Read the corresponding content from the published website.
-  await page.goto(publishedUrl, { waitUntil: 'domcontentloaded' });
-  await closeAwarenessPopup(page);
+  await cityPage.openPublishedHome(publishedUrl);
   await cityPage.openPublishedCityProfile();
 
   const actualCityProfileHeading = await cityPage.getCityProfileHeading();

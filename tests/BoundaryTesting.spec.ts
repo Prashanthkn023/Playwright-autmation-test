@@ -1,7 +1,7 @@
 import { test, expect } from '../fixtures/baseTest';
 import { CONFIG, file } from './testData';
-import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
-import { loginToCms, getCredentials } from '../utils/cmsLogin';
+import { getCredentials } from '../utils/cmsLogin';
+import { CmsNewsEditorPage } from '../pages/CmsNewsEditorPage';
 
 const ALLOW_PRODUCTION_SUBMISSIONS = process.env.ALLOW_PRODUCTION_SUBMISSIONS === 'true';
 
@@ -124,15 +124,14 @@ test.describe('Boundary Testing Suite', () => {
       if (!ALLOW_PRODUCTION_SUBMISSIONS) {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
-      await page.goto(CONFIG.CMS_NEWS_URL, { waitUntil: 'domcontentloaded' });
       const { username, password } = getCredentials();
-      await loginToCms(page, CONFIG.CMS_URL, username, password);
+      const newsEditor = new CmsNewsEditorPage(page);
+      await newsEditor.prepareForEditing(CONFIG.CMS_NEWS_URL, CONFIG.CMS_URL, username, password);
 
-      const titleInput = page.locator('input[name*="title" i], input[placeholder*="title" i]').first();
-      if (await titleInput.isVisible().catch(() => false)) {
+      if (await newsEditor.titleInput.isVisible().catch(() => false)) {
         const maxTitle = 'T'.repeat(CONFIG.LIMITS.cmsNewsTitleMaxLength);
-        await titleInput.fill(maxTitle);
-        expect((await titleInput.inputValue()).length).toBe(CONFIG.LIMITS.cmsNewsTitleMaxLength);
+        await newsEditor.enterTitle(maxTitle);
+        expect(await newsEditor.getTitleLength()).toBe(CONFIG.LIMITS.cmsNewsTitleMaxLength);
       }
     });
 
@@ -140,17 +139,15 @@ test.describe('Boundary Testing Suite', () => {
       if (!ALLOW_PRODUCTION_SUBMISSIONS) {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
-      await page.goto(CONFIG.CMS_NEWS_URL, { waitUntil: 'domcontentloaded' });
       const { username, password } = getCredentials();
-      await loginToCms(page, CONFIG.CMS_URL, username, password);
+      const newsEditor = new CmsNewsEditorPage(page);
+      await newsEditor.prepareForEditing(CONFIG.CMS_NEWS_URL, CONFIG.CMS_URL, username, password);
 
-      const titleInput = page.locator('input[name*="title" i], input[placeholder*="title" i]').first();
-      if (await titleInput.isVisible().catch(() => false)) {
+      if (await newsEditor.titleInput.isVisible().catch(() => false)) {
         const overTitle = 'T'.repeat(CONFIG.LIMITS.cmsNewsTitleMaxLength + 1);
-        await titleInput.fill(overTitle);
+        await newsEditor.enterTitle(overTitle);
         // Expect input truncation to limit or form validation error
-        const actual = await titleInput.inputValue();
-        expect(actual.length).toBeLessThanOrEqual(CONFIG.LIMITS.cmsNewsTitleMaxLength);
+        expect(await newsEditor.getTitleLength()).toBeLessThanOrEqual(CONFIG.LIMITS.cmsNewsTitleMaxLength);
       }
     });
   });

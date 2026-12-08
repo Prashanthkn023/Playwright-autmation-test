@@ -1,7 +1,9 @@
 import { test, expect } from '../fixtures/baseTest';
 import { CONFIG, file } from './testData';
 import { closeAwarenessPopup } from '../utils/closeAwarenessPopup';
-import { loginToCms, getCredentials } from '../utils/cmsLogin';
+import { getCredentials } from '../utils/cmsLogin';
+import { CmsMediaPage } from '../pages/CmsMediaPage';
+import { SearchPage } from '../pages/SearchPage';
 
 const ALLOW_PRODUCTION_SUBMISSIONS = process.env.ALLOW_PRODUCTION_SUBMISSIONS === 'true';
 
@@ -18,20 +20,18 @@ test.describe('Corner Case Testing Suite', () => {
         if (resp.status() === 500) http500Count++;
       });
 
-      await page.goto(CONFIG.SEARCH_URL, { waitUntil: 'domcontentloaded' });
+      const searchPage = new SearchPage(page);
+      await searchPage.open(CONFIG.SEARCH_URL);
       await closeAwarenessPopup(page);
 
-      const searchInput = page.locator('input[placeholder*="Search" i]').first();
-      if (await searchInput.isVisible().catch(() => false)) {
-        await searchInput.fill('     ');
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(2000);
+      if (await searchPage.searchInput.isVisible().catch(() => false)) {
+        await searchPage.search('     ', 2000);
       }
 
       expect(http500Count).toBe(0);
       expect(jsErrors.filter(e => !e.includes('favicon'))).toHaveLength(0);
       // Should not display undefined or [object Object]
-      const bodyText = await page.locator('body').textContent().catch(() => '');
+      const bodyText = await searchPage.getPageContent().catch(() => '');
       expect(bodyText).not.toContain('[object Object]');
     });
   });
@@ -63,9 +63,9 @@ test.describe('Corner Case Testing Suite', () => {
       if (!ALLOW_PRODUCTION_SUBMISSIONS) {
         test.skip(true, 'Skipping CMS data-changing test.');
       }
-      await page.goto(CONFIG.CMS_MEDIA_URL, { waitUntil: 'domcontentloaded' });
       const { username, password } = getCredentials();
-      await loginToCms(page, CONFIG.CMS_URL, username, password);
+      const mediaPage = new CmsMediaPage(page);
+      await mediaPage.prepareCmsEditor(CONFIG.CMS_MEDIA_URL, CONFIG.CMS_URL, username, password);
 
       // TODO: Verify duplicate video URL handling once video URL input is identified
       // Placeholder test to document the scenario
@@ -91,12 +91,13 @@ test.describe('Corner Case Testing Suite', () => {
         await route.continue();
       });
 
-      await page.goto(CONFIG.SEARCH_URL, { waitUntil: 'domcontentloaded' });
+      const searchPage = new SearchPage(page);
+      await searchPage.open(CONFIG.SEARCH_URL);
       await closeAwarenessPopup(page);
 
       // Verify no unhandled JavaScript errors occurred (application crash due to .map() on undefined)
       expect(jsErrors).toHaveLength(0);
-      const bodyText = await page.locator('body').textContent().catch(() => '');
+      const bodyText = await searchPage.getPageContent().catch(() => '');
       expect(bodyText).not.toContain('[object Object]');
     });
 
@@ -117,11 +118,12 @@ test.describe('Corner Case Testing Suite', () => {
         await route.continue();
       });
 
-      await page.goto(CONFIG.SEARCH_URL, { waitUntil: 'domcontentloaded' });
+      const searchPage = new SearchPage(page);
+      await searchPage.open(CONFIG.SEARCH_URL);
       await closeAwarenessPopup(page);
 
       expect(jsErrors).toHaveLength(0);
-      const bodyText = await page.locator('body').textContent().catch(() => '');
+      const bodyText = await searchPage.getPageContent().catch(() => '');
       expect(bodyText).not.toContain('[object Object]');
     });
 
@@ -139,25 +141,25 @@ test.describe('Corner Case Testing Suite', () => {
         await route.continue();
       });
 
-      await page.goto(CONFIG.SEARCH_URL, { waitUntil: 'domcontentloaded' });
+      const searchPage = new SearchPage(page);
+      await searchPage.open(CONFIG.SEARCH_URL);
       await closeAwarenessPopup(page);
 
       expect(jsErrors).toHaveLength(0);
-      const errorMessage = await page.locator('.alert-danger, .error-message, [role="alert"], .MuiAlert-message').textContent().catch(() => '');
+      const errorMessage = await searchPage.alertMessage.textContent().catch(() => '');
       expect(errorMessage).toBeTruthy();
     });
   });
 
   test.describe('Network Failure Corner Cases', () => {
-    test('COR-07: Go offline during form submission', async ({ page, home }) => {
+    test('COR-07: Go offline during form submission', async ({ page, home, feedback }) => {
       const pageErrors: string[] = [];
       page.on('pageerror', err => pageErrors.push(err.message));
 
-      await page.goto(CONFIG.FEEDBACK_URL, { waitUntil: 'domcontentloaded' });
-      await closeAwarenessPopup(page);
-
-      await page.locator('textarea').first().fill('Testing offline submission');
-      await page.locator('button:has-text("Submit")').click();
+      await home.openHomePage();
+      await home.openFeedback();
+      await feedback.enterFeedback('Testing offline submission');
+      await feedback.submitButton.click();
 
       // Go offline after submission attempt
       await page.context().setOffline(true);
@@ -169,7 +171,7 @@ test.describe('Corner Case Testing Suite', () => {
       await page.context().setOffline(false);
 
       // Verify appropriate error handling occurred
-      const toastOrError = await page.locator('.MuiAlert-message, .alert-danger, .error-message').textContent().catch(() => '');
+      const toastOrError = await feedback.alertMessage.textContent().catch(() => '');
       expect(toastOrError || pageErrors.length >= 0).toBeTruthy();
     });
   });

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { TamilContactUsPage } from './TamilContactUsPage';
+import { TamilContactUsPage } from '../../pages/TamilContactUsPage';
 
 test('Stage 2: Frontend Investigation', async ({ page }) => {
   const contactPage = new TamilContactUsPage(page);
@@ -12,16 +12,15 @@ test('Stage 2: Frontend Investigation', async ({ page }) => {
   console.log('390px Layout Box:', JSON.stringify(tableBox));
 
   // 2. Reproduce TC-CON-03: Actionable Links
-  const phoneLinks = await page.locator('table td').nth(2).locator('a').count();
-  const emailLinks = await page.locator('table td').nth(3).locator('a').count();
+  const phoneLinks = await contactPage.getPhoneLinkCount();
+  const emailLinks = await contactPage.getEmailLinkCount();
   console.log('Phone links count:', phoneLinks);
   console.log('Email links count:', emailLinks);
 
   // 3. Reproduce TC-CON-06: Popup Overlay
   // Need to observe the home page and wait for popup
-  await page.goto('/chennai-home');
-  const popup = page.locator('.flash-popup-overlay');
-  if (await popup.isVisible()) {
+  await contactPage.gotoTamilHomeForPopupCheck();
+  if (await contactPage.awarenessPopup.isVisible()) {
       await page.screenshot({ path: 'popup-overlay.png' });
       console.log('Popup overlay detected and captured.');
   } else {

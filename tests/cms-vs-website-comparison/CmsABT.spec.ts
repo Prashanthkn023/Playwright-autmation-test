@@ -1,64 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { closeAwarenessPopup } from '../../utils/closeAwarenessPopup';
-import {
-  hasCmsSession,
-  isLoginFormVisible,
-  openCmsAboutUsDropdown,
-  openCmsAboutUsGctp,
-} from '../../utils/cmsLogin';
+import { hasCmsSession, isLoginFormVisible } from '../../utils/cmsLogin';
+import { CmsAboutUsPage } from '../../pages/CmsAboutUsPage';
 
 const cmsurl = process.env.CMS_BASE_URL || 'https://cms.gctp.in/';
 const baseurl = 'https://gctp.in/chennai-home';
-
-const getVisibleImageLoadFailures = async (page: import('@playwright/test').Page) => {
-  return page.locator('img:visible').evaluateAll((images) =>
-    Promise.all(images.map((image) => new Promise<void>((resolve) => {
-      const imageElement = image as HTMLImageElement;
-
-      if (imageElement.complete) {
-        resolve();
-        return;
-      }
-
-      const finish = () => {
-        imageElement.removeEventListener('load', finish);
-        imageElement.removeEventListener('error', finish);
-        resolve();
-      };
-
-      imageElement.addEventListener('load', finish, { once: true });
-      imageElement.addEventListener('error', finish, { once: true });
-      setTimeout(finish, 10000);
-    }))).then(() => images
-      .filter((image) => {
-        const imageElement = image as HTMLImageElement;
-        const excludedAlt = [
-          'Nature',
-          'Play Store',
-          'Facebook',
-          'Instagram',
-          'Twitter',
-          'Youtube',
-          'Group Icon',
-          'Tamilnadu Police Citizen Portal',
-          'Parivahan',
-          'TN Govt Web',
-          'TNRTO',
-        ];
-
-        return !excludedAlt.includes(imageElement.alt);
-      })
-      .filter((image) => {
-        const imageElement = image as HTMLImageElement;
-        return !imageElement.complete || imageElement.naturalWidth === 0;
-      })
-      .map((image) => {
-        const imageElement = image as HTMLImageElement;
-        return `${imageElement.alt || 'no alt'} (${imageElement.currentSrc || imageElement.src || 'no src'})`;
-      })
-    )
-  );
-};
 
 type AboutUsContent = {
   label: string;
@@ -108,12 +53,13 @@ const getContentDifferences = (
 test.setTimeout(300000);
 
 test('verify CMS About Us content with published website', async ({ page }) => {
+  const aboutUsPage = new CmsAboutUsPage(page);
 
   // =====================================================
   // CMS CONTENT → EXPECTED
   // =====================================================
 
-  await page.goto(cmsurl, { waitUntil: 'domcontentloaded' });
+  await aboutUsPage.openCmsHome(cmsurl);
   const targetUrl = new URL(cmsurl);
 
   // Verify stored session is valid
@@ -122,251 +68,92 @@ test('verify CMS About Us content with published website', async ({ page }) => {
     throw new Error(`Authentication Error: Stored CMS session is invalid or expired for ${cmsurl}.`);
   }
 
-  await openCmsAboutUsGctp(page);
+  await aboutUsPage.openCmsGctp();
 
   const expectedImageLoadFailures: string[] = [];
-  expectedImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
+  expectedImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
 
-  const expectedGctpHeading =
-    await page
-      .getByText('Greater Chennai Traffic Police', { exact: true })
-      .last()
-      .textContent();
-
-  const expectedGctpDescription =
-    await page
-      .getByText('In 1659, when Chennai (then')
-      .textContent();
+  const expectedGctpHeading = await aboutUsPage.gctpHeading.textContent();
+  const expectedGctpDescription = await aboutUsPage.gctpDescription.textContent();
 
   // Updates
-  await expect(page.getByRole('heading', { name: 'UPDATES' })).toBeVisible();
+  await expect(aboutUsPage.updatesHeading).toBeVisible();
 
-  const expectedUpdate1Title =
-    await page
-      .getByText('Traffic Police: A Century of')
-      .textContent();
+  const expectedUpdate1Title = await aboutUsPage.updateTitle1.textContent();
+  await aboutUsPage.expandNextUpdate();
+  const expectedUpdate1Description = await aboutUsPage.updateDescription.textContent();
 
-  await page.getByText('Read More').first().click();
+  const expectedUpdate2Title = await aboutUsPage.updateTitle2.textContent();
+  await aboutUsPage.expandNextUpdate();
+  const expectedUpdate2Description = await aboutUsPage.updateDescription2.textContent();
 
-  const expectedUpdate1Description =
-    await page
-      .locator('.home-hero-traffic-card-des > div')
-      .first()
-      .textContent();
-
-  const expectedUpdate2Title =
-    await page
-      .getByText('First traffic police station')
-      .textContent();
-
-  await page.getByText('Read More').first().click();
-
-  const expectedUpdate2Description =
-    await page
-      .getByText('The 1929 "Functional Division')
-      .textContent();
-
-  const expectedUpdate3Title =
-    await page
-      .getByText('Establishment of the Chennai')
-      .textContent();
-
-  await page.getByText('Read More').first().click();
-
-  const expectedUpdate3Description =
-    await page
-      .getByText('This photograph dates to 1929')
-      .textContent();
-
-  await openCmsAboutUsDropdown(page);
+  const expectedUpdate3Title = await aboutUsPage.updateTitle3.textContent();
+  await aboutUsPage.expandNextUpdate();
+  const expectedUpdate3Description = await aboutUsPage.updateDescription3.textContent();
 
   // Message from Police Commissioner
-  await page
-    .getByRole('link', { name: 'Message from Police' })
-    .click();
+  await aboutUsPage.openCmsCommissioner();
 
-  expectedImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
-
-  const expectedCommissionerHeading =
-    await page
-      .getByText('Message From Commissioner Of')
-      .textContent();
-
-  const expectedCommissionerMessage =
-    await page
-      .getByText('Dear Citizens of Chennai Road')
-      .textContent();
+  expectedImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
+  const expectedCommissionerHeading = await aboutUsPage.commissionerHeading.textContent();
+  const expectedCommissionerMessage = await aboutUsPage.commissionerMessage.textContent();
 
   // Message from Additional COP
-  await page
-    .getByRole('link', { name: 'Message from Additional COP' })
-    .click();
+  await aboutUsPage.openCmsAdditionalCommissioner();
 
-  expectedImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
-
-  const expectedAdditionalHeading =
-    await page
-      .getByText(
-        'Message From Additional Commissioner Of Police-Traffic'
-      )
-      .textContent();
-
-  const expectedAdditionalMessage =
-    await page
-      .getByText('Dear Citizens of Chennai,')
-      .textContent();
+  expectedImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
+  const expectedAdditionalHeading = await aboutUsPage.additionalCommissionerHeading.textContent();
+  const expectedAdditionalMessage = await aboutUsPage.additionalCommissionerMessage.textContent();
 
   // Organogram
-  await openCmsAboutUsDropdown(page);
-  await page
-    .getByRole('link', { name: 'Organogram' })
-    .click();
+  await aboutUsPage.openCmsOrganogram();
 
-  expectedImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
-
-  const expectedOrganogramElements = page.locator('//ul[.//li[contains(text(), "Commissioner")]]//li');
-  const expectedOrganogramTexts = await expectedOrganogramElements.allTextContents();
-  const expectedOrganogram = expectedOrganogramTexts.map(t => t.trim()).join(' ');
+  expectedImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
+  const expectedOrganogram = await aboutUsPage.getOrganogramText();
 
 
   // =====================================================
   // PUBLISHED WEBSITE → ACTUAL
   // =====================================================
 
-  await page.goto(baseurl);
-  await closeAwarenessPopup(page);
+  await aboutUsPage.openPublicGctp(baseurl);
 
   const actualImageLoadFailures: string[] = [];
-
-  // About Us
-  await closeAwarenessPopup(page);
-  await page.getByRole('button', { name: 'About Us' }).click();
-
-  // GCTP
-  await closeAwarenessPopup(page);
-  await page
-    .getByRole('navigation')
-    .getByText('GCTP')
-    .click();
-  await page.mouse.move(0, 0);
-  actualImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
+  actualImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
 
   // GCTP heading only
   // This avoids the footer/host content
-  const actualGctpHeading =
-    await page
-      .getByText('Greater Chennai Traffic Police', { exact: true })
-      .last()
-      .textContent();
-
-  const actualGctpDescription =
-    await page
-      .getByText('In 1659, when Chennai (then')
-      .textContent();
+  const actualGctpHeading = await aboutUsPage.gctpHeading.textContent();
+  const actualGctpDescription = await aboutUsPage.gctpDescription.textContent();
 
   // Updates
-  await page
-    .getByRole('heading', { name: 'Updates' })
-    .click();
-
-  const actualUpdate1Title =
-    await page
-      .getByText('Traffic Police: A Century of')
-      .textContent();
-
-  await page.getByText('Read More').first().click();
-
-  const actualUpdate1Description =
-    await page
-      .locator('.home-hero-traffic-card-des > div')
-      .first()
-      .textContent();
-
-  const actualUpdate2Title =
-    await page
-      .getByText('First traffic police station')
-      .textContent();
-
-  await page.getByText('Read More').first().click();
-
-  const actualUpdate2Description =
-    await page
-      .getByText('The 1929 "Functional Division')
-      .textContent();
-
-  const actualUpdate3Title =
-    await page
-      .getByText('Establishment of the Chennai')
-      .textContent();
-
-  await page.getByText('Read More').first().click();
-
-  const actualUpdate3Description =
-    await page
-      .getByText('This photograph dates to 1929')
-      .textContent();
+  await expect(aboutUsPage.updatesHeading).toBeVisible();
+  const actualUpdate1Title = await aboutUsPage.updateTitle1.textContent();
+  await aboutUsPage.expandNextUpdate();
+  const actualUpdate1Description = await aboutUsPage.updateDescription.textContent();
+  const actualUpdate2Title = await aboutUsPage.updateTitle2.textContent();
+  await aboutUsPage.expandNextUpdate();
+  const actualUpdate2Description = await aboutUsPage.updateDescription2.textContent();
+  const actualUpdate3Title = await aboutUsPage.updateTitle3.textContent();
+  await aboutUsPage.expandNextUpdate();
+  const actualUpdate3Description = await aboutUsPage.updateDescription3.textContent();
 
   // Message from Police Commissioner
-  await page
-    .getByRole('button', { name: 'About Us' })
-    .hover();
-
-  await page
-    .getByRole('navigation')
-    .getByText('Message from Police Commissioner')
-    .click();
-
-  actualImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
-
-  const actualCommissionerHeading =
-    await page
-      .getByText('Message From Commissioner Of')
-      .textContent();
-
-  const actualCommissionerMessage =
-    await page
-      .getByText('Dear Citizens of Chennai Road')
-      .textContent();
+  await aboutUsPage.openPublicCommissioner();
+  actualImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
+  const actualCommissionerHeading = await aboutUsPage.commissionerHeading.textContent();
+  const actualCommissionerMessage = await aboutUsPage.commissionerMessage.textContent();
 
   // Message from Additional COP
-  await page
-    .getByRole('button', { name: 'About Us' })
-    .hover();
-
-  await page
-    .getByRole('navigation')
-    .getByText('Message from Additional COP')
-    .click();
-
-  actualImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
-
-  const actualAdditionalHeading =
-    await page
-      .getByText(
-        'Message From Additional Commissioner Of Police-Traffic'
-      )
-      .textContent();
-
-  const actualAdditionalMessage =
-    await page
-      .getByText('Dear Citizens of Chennai,')
-      .textContent();
+  await aboutUsPage.openPublicAdditionalCommissioner();
+  actualImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
+  const actualAdditionalHeading = await aboutUsPage.additionalCommissionerHeading.textContent();
+  const actualAdditionalMessage = await aboutUsPage.additionalCommissionerMessage.textContent();
 
   // Organogram
-  await page
-    .getByRole('button', { name: 'About Us' })
-    .hover();
-
-  await page
-    .getByRole('navigation')
-    .getByText('Organogram')
-    .click();
-
-  actualImageLoadFailures.push(...await getVisibleImageLoadFailures(page));
-
-  const actualOrganogramElements = page.locator('//ul[.//li[contains(text(), "Commissioner")]]//li');
-  const actualOrganogramTexts = await actualOrganogramElements.allTextContents();
-  const actualOrganogram = actualOrganogramTexts.map(t => t.trim()).join(' ');
+  await aboutUsPage.openPublicOrganogram();
+  actualImageLoadFailures.push(...await aboutUsPage.getVisibleImageLoadFailures());
+  const actualOrganogram = await aboutUsPage.getOrganogramText();
 
 
   const expectedContent: AboutUsContent[] = [

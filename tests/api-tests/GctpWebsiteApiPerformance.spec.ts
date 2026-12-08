@@ -206,21 +206,27 @@ async function measureEndpoint(
     try {
       let response: APIResponse | undefined;
 
-      for (let retry = 0; retry <= NOT_FOUND_RETRIES; retry++) {
-        response = await page.request.get(endpoint.url, {
-          timeout: REQUEST_TIMEOUT_MS,
-          headers: {
-            Accept: 'application/json',
-            ...endpoint.headers,
-          },
-        });
+      for (let retry = 0; retry <= 2; retry++) {
+        try {
+          response = await page.request.get(endpoint.url, {
+            timeout: REQUEST_TIMEOUT_MS,
+            headers: {
+              Accept: 'application/json',
+              ...endpoint.headers,
+            },
+          });
 
-        status = response.status();
-        if (status !== 404 || retry === NOT_FOUND_RETRIES) {
-          break;
+          status = response.status();
+          if ((status !== 404 && status < 500) || retry === 2) {
+            break;
+          }
+        } catch (netErr) {
+          if (retry === 2) throw netErr;
+          await page.waitForTimeout(1000);
+          continue;
         }
 
-        await page.waitForTimeout(100);
+        await page.waitForTimeout(200);
       }
 
       if (!response) {

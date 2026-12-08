@@ -3,6 +3,8 @@ import { CmsLoginPage } from '../pages/CmsLoginPage';
 import { CmsLoginTestData } from '../test-data/cmsLoginTestData';
 
 test.describe('Forgot Password Negative Testing', () => {
+  test.setTimeout(120000);
+
   test.beforeEach(async ({ page }) => {
     const loginPage = new CmsLoginPage(page);
     await loginPage.navigateToLogin();

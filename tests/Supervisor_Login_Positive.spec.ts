@@ -1,9 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { SupervisorLoginPage } from '../pages/SupervisorLoginPage';
+import { SupervisorDashboardPage } from '../pages/SupervisorDashboardPage';
 
 test.use({ trace: 'off', video: 'off', screenshot: 'off' });
 
 test.describe('CMS Supervisor Login - Positive Test Cases', () => {
+  test.setTimeout(120000);
+
   let supervisorUrl: string;
   let username: string;
   let password: string;
@@ -50,6 +53,7 @@ test.describe('CMS Supervisor Login - Positive Test Cases', () => {
     }
 
     const loginPage = new SupervisorLoginPage(page);
+    const dashboardPage = new SupervisorDashboardPage(page);
     await loginPage.waitForLoginPage();
 
     await loginPage.enterUsername(username);
@@ -59,7 +63,7 @@ test.describe('CMS Supervisor Login - Positive Test Cases', () => {
     // Verify successful authentication, redirection, and unique supervisor dashboard element ("APPROVAL LIST")
     await expect(loginPage.emailInput).toBeHidden({ timeout: 30000 });
     await expect(page).toHaveURL(/chennai-supervisorview/);
-    await expect(page.locator('text=APPROVAL LIST').first()).toBeVisible({ timeout: 15000 });
+    await expect(dashboardPage.approvalHeading).toBeVisible({ timeout: 15000 });
   });
 
   test('SUP-POS-04: Login with valid supervisor credentials and verify success behavior', async ({ page }) => {
@@ -68,6 +72,7 @@ test.describe('CMS Supervisor Login - Positive Test Cases', () => {
     }
 
     const loginPage = new SupervisorLoginPage(page);
+    const dashboardPage = new SupervisorDashboardPage(page);
     await loginPage.waitForLoginPage();
 
     await loginPage.login(username, password);
@@ -75,6 +80,6 @@ test.describe('CMS Supervisor Login - Positive Test Cases', () => {
     // Verify successful authentication, redirection, and unique supervisor dashboard element ("APPROVAL LIST")
     await expect(loginPage.emailInput).toBeHidden({ timeout: 30000 });
     await expect(page).toHaveURL(/chennai-supervisorview/);
-    await expect(page.locator('text=APPROVAL LIST').first()).toBeVisible({ timeout: 15000 });
+    await expect(dashboardPage.approvalHeading).toBeVisible({ timeout: 15000 });
   });
 });

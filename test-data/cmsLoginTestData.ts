@@ -7,6 +7,11 @@ export const CmsLoginTestData = {
   // =================================---------
   // MALFORMED EMAIL VALUES (NEG-LOGIN-04 to NEG-LOGIN-08)
   // ==========================================
+  emailWithValidFormat: 'qa-test@gctp.in',
+  invalidCredentials: {
+    email: 'invalid-qa-user@gctp.in',
+    password: 'WrongPassword123',
+  },
   malformedEmails: {
     // Email without @ symbol
     noAtSymbol: 'invalidemail.com',
@@ -29,7 +34,7 @@ export const CmsLoginTestData = {
   // ==========================================
   extremeLengths: {
     // Extremely long email (over 256 chars)
-    longEmail: 'averylongemailaddressthatexceedsthemaximumallowabledomainlengthisnotvalid123456789012345678901234567890123456789012345678901234567890@test.com',
+    longEmail: `${'a'.repeat(250)}@test.com`,
     // Extremely long password (over 100 chars)
     longPassword: 'ThisIsAVeryLongPasswordThatExceedsTheMaximumAllowedLengthForSecurityReasonsAndShouldNotBeAcceptedByTheSystem1234567890!@#$%^&*',
   },

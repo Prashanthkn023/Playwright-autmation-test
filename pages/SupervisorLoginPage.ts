@@ -12,73 +12,131 @@ export class SupervisorLoginPage extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    this.emailInput = page.locator('input[placeholder="example@gmail.com"], input[type="email"], input[name="username"]').first();
-    this.passwordInput = page.locator('input[placeholder="*******"], input[name="password"], input[type="password"]').first();
-    this.toggleVisibilityButton = page.locator('div:has(> input[placeholder="*******"]) button, input[placeholder="*******"] ~ button, input[type="password"] ~ button, div:has(> input[type="password"]) button').first();
-    this.loginButton = page.getByRole('button', { name: /^login$/i }).or(page.locator('button[type="submit"], input[type="submit"]')).first();
-    this.loginErrorText = page.locator('.alert-danger, .invalid-feedback, [role="alert"], p:has-text("Login Error!"), div:has-text("Login Error!")').first();
+    this.emailInput = page.getByRole('textbox', {
+      name: /email|username|example@gmail\.com/i,
+    }).or(page.getByLabel(/email|username/i))
+      .or(page.getByPlaceholder('example@gmail.com'))
+      .or(page.locator('input[placeholder="example@gmail.com"], input[type="email"], input[name="username"]'))
+      .first();
+    this.passwordInput = page.getByLabel(/password/i)
+      .or(page.getByPlaceholder('*******'))
+      .or(page.locator('input[placeholder="*******"], input[name="password"], input[type="password"]'))
+      .first();
+    this.toggleVisibilityButton = page.getByRole('button', { name: /show password|hide password|toggle password/i })
+      .or(page.locator('div:has(> input[placeholder="*******"]) button, input[placeholder="*******"] ~ button, input[type="password"] ~ button, div:has(> input[type="password"]) button'))
+      .first();
+    this.loginButton = page.getByRole('button', { name: /^login$/i })
+      .or(page.locator('button[type="submit"], input[type="submit"]')).first();
+    this.loginErrorText = page.getByRole('alert')
+      .or(page.getByText(/Login Error!/i))
+      .or(page.locator('.alert-danger, .invalid-feedback, p:has-text("Login Error!"), div:has-text("Login Error!")'))
+      .first();
   }
 
-  async navigateToSupervisorLogin(timeout = 60000) {
-    const supervisorUrl = process.env.CMS_Supervisor_url || 'https://cms.gctp.in/chennai-supervisorview';
-    const maxAttempts = 3;
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        await this.page.goto(supervisorUrl, { waitUntil: 'domcontentloaded', timeout });
-        break;
-      } catch (error: unknown) {
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        if (errorMessage.includes('ERR_NETWORK_CHANGED') && attempt < maxAttempts) {
-          console.warn(`Navigation hit net::ERR_NETWORK_CHANGED on attempt ${attempt}. Retrying...`);
-          await this.page.waitForTimeout(2000);
-          continue;
+  async navigateToSupervisorLogin(timeout = 120000) {
+    try {
+      const supervisorUrl = process.env.CMS_Supervisor_url || 'https://cms.gctp.in/chennai-supervisorview';
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          await this.page.goto(supervisorUrl, { waitUntil: 'domcontentloaded', timeout });
+          break;
+        } catch (error: unknown) {
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          if (errorMessage.includes('ERR_NETWORK_CHANGED') && attempt < maxAttempts) {
+            console.warn(`Navigation hit net::ERR_NETWORK_CHANGED on attempt ${attempt}. Retrying...`);
+            await this.page.waitForTimeout(2000);
+            continue;
+          }
+          throw error;
         }
-        throw error;
       }
+      await this.waitForLoginPage();
+      await closeAwarenessPopup(this.page).catch(() => {});
+    } catch (error) {
+      throw new Error("navigateToSupervisorLogin failed: " + (error instanceof Error ? error.message : String(error)));
     }
-    await this.page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
-    await closeAwarenessPopup(this.page).catch(() => {});
   }
 
   async waitForLoginPage(timeout = 15000) {
-    await expect(this.emailInput).toBeVisible({ timeout });
+    try {
+      await expect(this.emailInput).toBeVisible({ timeout });
+    } catch (error) {
+      throw new Error("waitForLoginPage failed: " + (error instanceof Error ? error.message : String(error)));
+    }
+  }
+
+  async navigateTo(url: string): Promise<void> {
+    try {
+      await this.navigate(url);
+    } catch (error) {
+      throw new Error("navigateTo failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 
   async enterUsername(username: string) {
-    await this.emailInput.click();
-    await this.emailInput.fill(username);
+    try {
+      await this.emailInput.click();
+      await this.emailInput.fill(username);
+    } catch (error) {
+      throw new Error("enterUsername failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 
   async enterPassword(password: string) {
-    await this.passwordInput.click();
-    await this.passwordInput.fill(password);
+    try {
+      await this.passwordInput.click();
+      await this.passwordInput.fill(password);
+    } catch (error) {
+      throw new Error("enterPassword failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 
   async clickLogin() {
-    await this.loginButton.click();
+    try {
+      await this.loginButton.click();
+    } catch (error) {
+      throw new Error("clickLogin failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 
   async login(username: string, password: string) {
-    await this.enterUsername(username);
-    await this.enterPassword(password);
-    await this.clickLogin();
+    try {
+      await this.enterUsername(username);
+      await this.enterPassword(password);
+      await this.clickLogin();
+    } catch (error) {
+      throw new Error("login failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 
   async togglePasswordVisibility() {
-    if (await this.toggleVisibilityButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await this.toggleVisibilityButton.click({ force: true });
-    } else {
-      console.warn('Password visibility toggle button not visible, skipping click.');
+    try {
+      if (await this.toggleVisibilityButton.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await this.toggleVisibilityButton.click({ force: true });
+      } else {
+        console.warn('Password visibility toggle button not visible, skipping click.');
+      }
+    } catch (error) {
+      throw new Error("togglePasswordVisibility failed: " + (error instanceof Error ? error.message : String(error)));
     }
   }
 
   async isPasswordVisible(): Promise<boolean> {
-    const type = await this.passwordInput.getAttribute('type');
-    return type === 'text';
+    try {
+      const type = await this.passwordInput.getAttribute('type');
+      return await (type === 'text');
+    } catch (error) {
+      throw new Error("isPasswordVisible failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 
   async isPasswordMasked(): Promise<boolean> {
-    const type = await this.passwordInput.getAttribute('type');
-    return type === 'password';
+    try {
+      const type = await this.passwordInput.getAttribute('type');
+      return await (type === 'password');
+    } catch (error) {
+      throw new Error("isPasswordMasked failed: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 }

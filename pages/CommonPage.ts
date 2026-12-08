@@ -9,62 +9,106 @@ export class CommonPage extends BasePage {
 
     // Wait for page to load
     async waitForPageLoad() {
-        await this.page.waitForLoadState('networkidle');
+      try {
+          await this.page.waitForLoadState('domcontentloaded');
+      } catch (error) {
+        throw new Error("waitForPageLoad failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Wait for an element
     async waitForElement(locator: Locator) {
-        await locator.waitFor({ state: 'visible' });
+      try {
+          await locator.waitFor({ state: 'visible' });
+      } catch (error) {
+        throw new Error("waitForElement failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Verify text
     async verifyText(locator: Locator, expectedText: string) {
-        await expect(locator).toHaveText(expectedText);
+      try {
+          await expect(locator).toHaveText(expectedText);
+      } catch (error) {
+        throw new Error("verifyText failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Verify element contains text
     async verifyContainsText(locator: Locator, expectedText: string) {
-        await expect(locator).toContainText(expectedText);
+      try {
+          await expect(locator).toContainText(expectedText);
+      } catch (error) {
+        throw new Error("verifyContainsText failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Verify success message
     async verifySuccessMessage(message: string) {
-        await expect(this.page.getByText(message)).toBeVisible();
+      try {
+          await expect(this.page.getByText(message)).toBeVisible();
+      } catch (error) {
+        throw new Error("verifySuccessMessage failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Accept alert
     async acceptAlert() {
-        this.page.on('dialog', async dialog => {
-            console.log(dialog.message());
-            await dialog.accept();
-        });
+      try {
+          this.page.on('dialog', async dialog => {
+              console.log(dialog.message());
+              await dialog.accept();
+          });
+      } catch (error) {
+        throw new Error("acceptAlert failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Dismiss alert
     async dismissAlert() {
-        this.page.on('dialog', async dialog => {
-            console.log(dialog.message());
-            await dialog.dismiss();
-        });
+      try {
+          this.page.on('dialog', async dialog => {
+              console.log(dialog.message());
+              await dialog.dismiss();
+          });
+      } catch (error) {
+        throw new Error("dismissAlert failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Refresh page
     async refreshPage() {
-        await this.page.reload();
+      try {
+          await this.page.reload();
+      } catch (error) {
+        throw new Error("refreshPage failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Scroll to bottom
     async scrollToBottom() {
-        await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      try {
+          await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      } catch (error) {
+        throw new Error("scrollToBottom failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Scroll to top
     async scrollToTop() {
-        await this.page.evaluate(() => window.scrollTo(0, 0));
+      try {
+          await this.page.evaluate(() => window.scrollTo(0, 0));
+      } catch (error) {
+        throw new Error("scrollToTop failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 
     // Close browser page
     async closePage() {
-        await this.page.close();
+      try {
+          await this.page.close();
+      } catch (error) {
+        throw new Error("closePage failed: " + (error instanceof Error ? error.message : String(error)));
+      }
     }
 }
