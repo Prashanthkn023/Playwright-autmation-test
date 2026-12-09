@@ -12,6 +12,8 @@ export class FeedbackPage extends BasePage {
     readonly submitButton: Locator;
     readonly successMessage: Locator;
     readonly alertMessage: Locator;
+    readonly captchaCanvas: Locator;
+    readonly captchaInput: Locator;
 
     constructor(page: Page, baseURL?: string) {
         super(page);
@@ -28,6 +30,11 @@ export class FeedbackPage extends BasePage {
         this.successMessage = page.getByText('Feedback submitted successfully!');
         this.alertMessage = page.getByRole('alert')
             .or(page.locator('.MuiAlert-message, .alert-danger, .error-message'))
+            .first();
+
+        this.captchaCanvas = page.locator('#canv').first();
+        this.captchaInput = page.getByLabel(/captcha/i)
+            .or(page.locator('input[name="user_captcha_input"]'))
             .first();
     }
 

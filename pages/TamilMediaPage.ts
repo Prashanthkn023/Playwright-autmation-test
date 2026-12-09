@@ -26,7 +26,24 @@ export class TamilMediaPage {
 
   async open() {
     try {
-      await this.page.goto('https://gctp.in/chennai-media');
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          await this.page.goto('https://gctp.in/chennai-media', {
+            waitUntil: 'domcontentloaded',
+            timeout: 120000,
+          });
+          break;
+        } catch (error: unknown) {
+          const errorMessage = error instanceof Error ? error.message : String(error);
+          if ((errorMessage.includes('ERR_NETWORK_CHANGED') || errorMessage.includes('ERR_ABORTED')) && attempt < maxAttempts) {
+            console.warn(`Navigation hit ${errorMessage} on attempt ${attempt}. Retrying...`);
+            await this.page.waitForTimeout(2000);
+            continue;
+          }
+          throw error;
+        }
+      }
       await this.switchToTamil();
       await expect(this.page).toHaveURL(/chennai-media$/);
     } catch (error) {
@@ -36,11 +53,21 @@ export class TamilMediaPage {
 
   async switchToTamil() {
     try {
-      if (!(await this.tamilLanguage.isVisible().catch(() => false))) {
-        await this.englishLanguage.click();
-        await this.tamilOption.click();
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          if (!(await this.tamilLanguage.isVisible().catch(() => false))) {
+            await expect(this.englishLanguage).toBeVisible({ timeout: 10000 });
+            await this.englishLanguage.click();
+            await expect(this.tamilOption).toBeVisible({ timeout: 5000 });
+            await this.tamilOption.click();
+          }
+          await expect(this.tamilLanguage).toBeVisible({ timeout: 15000 });
+          break;
+        } catch (e) {
+          if (attempt === 3) throw e;
+          await this.page.waitForTimeout(1500);
+        }
       }
-      await expect(this.tamilLanguage).toBeVisible();
     } catch (error) {
       throw new Error("switchToTamil failed: " + (error instanceof Error ? error.message : String(error)));
     }

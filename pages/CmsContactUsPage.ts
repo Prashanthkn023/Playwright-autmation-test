@@ -155,6 +155,13 @@ export class CmsContactUsPage extends BasePage {
       ).toHaveCount(0, {
         timeout: 30000,
       });
+
+      await expect(
+        table.locator('tbody tr').first(),
+        'Contact table data rows should be populated',
+      ).toBeVisible({
+        timeout: 30000,
+      });
     } catch (error) {
       throw new Error("waitForContactTable failed: " + (error instanceof Error ? error.message : String(error)));
     }
@@ -214,10 +221,16 @@ export class CmsContactUsPage extends BasePage {
           continue;
         }
 
-        if (normalizedCells.length >= 3) {
+        if (normalizedCells.length >= 4) {
           records.push({
-            name: normalizedCells[0],
+            name: normalizedCells[2],
             designation: normalizedCells[1],
+            phone: normalizedCells[3],
+          });
+        } else if (normalizedCells.length >= 3) {
+          records.push({
+            name: normalizedCells[1],
+            designation: normalizedCells[0],
             phone: normalizedCells[2],
           });
         }

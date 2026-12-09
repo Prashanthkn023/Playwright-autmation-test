@@ -42,15 +42,15 @@ export class VehicleChallanPage extends BasePage {
       const popup = await popupPromise;
 
       if (popup) {
-        await popup.waitForLoadState('domcontentloaded', { timeout: 30000 });
+        await popup.waitForURL(expectedUrl, { timeout: 30000 }).catch(() => {});
         await expect(popup).toHaveURL(expectedUrl);
         await popup.close();
         return;
       }
 
-      await this.page.waitForLoadState('domcontentloaded', { timeout: 30000 });
+      await this.page.waitForLoadState('domcontentloaded', { timeout: 30000 }).catch(() => {});
       await expect(this.page).toHaveURL(expectedUrl);
-      await this.page.goBack({ waitUntil: 'domcontentloaded', timeout: 30000 });
+      await this.page.goBack({ waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
       await this.closeAnyPopup();
     } catch (error) {
       throw new Error(`verifyExternalLinkNavigation(${name}) failed: ${error instanceof Error ? error.message : String(error)}`);
