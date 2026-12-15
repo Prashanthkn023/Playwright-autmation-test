@@ -35,38 +35,6 @@ For local browser debugging, Playwright browsers can also be installed with:
 npx playwright install
 ```
 
-## Environment Configuration
-
-Copy or create a `.env` file in the project root. Keep credentials out of source control.
-
-```dotenv
-BASE_URL=https://gctp.in
-CMS_BASE_URL=https://cms.gctp.in/
-CMS_URL=https://cms.gctp.in
-
-CMS_USERNAME=your-cms-username
-CMS_PASSWORD=your-cms-password
-
-CMS_Supervisor_username=your-supervisor-username
-CMS_Supervisor_password=your-supervisor-password
-CMS_Supervisor_url=https://cms.gctp.in/chennai-supervisorview
-
-HEADLESS=true
-WORKERS=1
-TIMEOUT=600000
-
-ALLOW_PRODUCTION_SUBMISSIONS=false
-SENSITIVE_CI=false
-
-AI_PROVIDER=GEMINI
-GEMINI_API_KEY=your-gemini-api-key
-GEMINI_AGENT=antigravity-preview-09-2026
-
-# Alternatively, use Groq for AI-generated bug reports:
-# AI_PROVIDER=GROQ
-# GROQ_API_KEY=your-groq-api-key
-```
-
 Environment values are optional unless a selected test requires them. `ALLOW_PRODUCTION_SUBMISSIONS=true` enables tests that submit to production and should be used only intentionally.
 
 ## Running Tests
