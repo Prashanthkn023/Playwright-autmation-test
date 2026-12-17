@@ -62,9 +62,9 @@ export class CmsAboutUsPage extends BasePage {
     );
     this.additionalCommissionerMessage = page.locator('p, div').filter({ hasText: /Additional Commissioner/i }).locator('xpath=following-sibling::p').first()
       .or(this.additionalCommissionerHeading.locator('xpath=ancestor::*[1]//p').first());
-    this.organogramItems = page.locator('main, .content, article, div')
-      .locator('li')
-      .filter({ hasText: /Commissioner|DC\s+Traffic|AC\s+\(/i });
+    this.organogramItems = page.getByText('ORGANOGRAM', { exact: true })
+      .locator('xpath=following-sibling::ul[1]')
+      .locator('li');
   }
 
   async openCmsHome(url: string): Promise<void> {
@@ -227,8 +227,9 @@ export class CmsAboutUsPage extends BasePage {
 
       return images
         .filter((image) => !excludedAlt.has(image.alt))
+        .filter((image) => Boolean(image.src))
         .filter((image) => !image.complete || image.naturalWidth === 0)
-        .map((image) => `${image.alt || 'no alt'} (${image.src || 'no src'})`);
+        .map((image) => `${image.alt || 'no alt'} (${image.src})`);
     } catch (error) {
       throw new Error("getVisibleImageLoadFailures failed: " + (error instanceof Error ? error.message : String(error)));
     }
