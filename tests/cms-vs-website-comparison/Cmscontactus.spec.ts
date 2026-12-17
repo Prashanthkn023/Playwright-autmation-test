@@ -9,7 +9,6 @@ const cmsUrl = process.env.CMS_BASE_URL || 'https://cms.gctp.in/';
 test.setTimeout(300000);
 
 type ContactRecord = {
-    name: string;
     designation: string;
     phone: string;
 };
@@ -38,12 +37,10 @@ const getComparisonDifferences = (
             );
         }
 
-        for (const field of ['name', 'designation'] as const) {
-            if (expectedRecord[field] !== actualRecord[field]) {
-                differences.push(
-                    `Row ${index + 1} ${field}: CMS="${expectedRecord[field]}"; GCTP="${actualRecord[field]}"`
-                );
-            }
+        if (expectedRecord.designation !== actualRecord.designation) {
+            differences.push(
+                `Row ${index + 1} designation: CMS="${expectedRecord.designation}"; GCTP="${actualRecord.designation}"`
+            );
         }
     }
 

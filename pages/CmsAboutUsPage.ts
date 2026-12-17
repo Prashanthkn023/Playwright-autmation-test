@@ -34,15 +34,15 @@ export class CmsAboutUsPage extends BasePage {
     this.aboutUsButton = page.getByRole('button', { name: 'About Us' });
     this.gctpLink = page.getByRole('navigation').getByText('GCTP');
     const navigation = page.getByRole('navigation');
-    this.commissionerLink = navigation.getByRole('link', {
-      name: 'Message from Police Commissioner',
-      exact: true,
-    });
-    this.additionalCommissionerLink = navigation.getByRole('link', {
-      name: 'Message from Additional COP',
-      exact: true,
-    });
-    this.organogramLink = navigation.getByRole('link', { name: 'Organogram', exact: true });
+    this.commissionerLink = page.getByRole('link', { name: /police commissioner|commissioner/i })
+      .or(page.getByText(/Message from Police Commissioner|Police Commissioner/i))
+      .first();
+    this.additionalCommissionerLink = page.getByRole('link', { name: /additional cop|additional commissioner/i })
+      .or(page.getByText(/Message from Additional COP|Additional COP/i))
+      .first();
+    this.organogramLink = page.getByRole('link', { name: /organogram/i })
+      .or(page.getByText(/Organogram/i))
+      .first();
     this.visibleImages = page.getByRole('img').or(page.locator('img:visible'));
     this.gctpHeading = page.getByText('Greater Chennai Traffic Police', { exact: true }).last();
     this.gctpDescription = page.getByText('In 1659, when Chennai (then');
@@ -62,11 +62,9 @@ export class CmsAboutUsPage extends BasePage {
     );
     this.additionalCommissionerMessage = page.locator('p, div').filter({ hasText: /Additional Commissioner/i }).locator('xpath=following-sibling::p').first()
       .or(this.additionalCommissionerHeading.locator('xpath=ancestor::*[1]//p').first());
-    this.organogramItems = page.getByRole('list')
-      .filter({ hasText: /Commissioner/i })
-      .first()
-      .getByRole('listitem')
-      .or(page.locator('//ul[.//li[contains(text(), "Commissioner")]]//li'));
+    this.organogramItems = page.locator('main, .content, article, div')
+      .locator('li')
+      .filter({ hasText: /Commissioner|DC\s+Traffic|AC\s+\(/i });
   }
 
   async openCmsHome(url: string): Promise<void> {
@@ -130,10 +128,22 @@ export class CmsAboutUsPage extends BasePage {
     }
   }
 
+  private async clickPublicAboutUsLink(link: Locator): Promise<void> {
+    await this.closeAnyPopup();
+    if (await link.isVisible().catch(() => false)) {
+      await link.click();
+    } else {
+      await this.aboutUsButton.click().catch(() => {});
+      await this.closeAnyPopup();
+      await expect(link).toBeVisible({ timeout: 15000 });
+      await link.click();
+    }
+    await this.page.mouse.move(0, 0);
+  }
+
   async openPublicCommissioner(): Promise<void> {
     try {
-      await this.aboutUsButton.hover();
-      await this.commissionerLink.click();
+      await this.clickPublicAboutUsLink(this.commissionerLink);
     } catch (error) {
       throw new Error("openPublicCommissioner failed: " + (error instanceof Error ? error.message : String(error)));
     }
@@ -141,8 +151,7 @@ export class CmsAboutUsPage extends BasePage {
 
   async openPublicAdditionalCommissioner(): Promise<void> {
     try {
-      await this.aboutUsButton.hover();
-      await this.additionalCommissionerLink.click();
+      await this.clickPublicAboutUsLink(this.additionalCommissionerLink);
     } catch (error) {
       throw new Error("openPublicAdditionalCommissioner failed: " + (error instanceof Error ? error.message : String(error)));
     }
@@ -150,8 +159,7 @@ export class CmsAboutUsPage extends BasePage {
 
   async openPublicOrganogram(): Promise<void> {
     try {
-      await this.aboutUsButton.hover();
-      await this.organogramLink.click();
+      await this.clickPublicAboutUsLink(this.organogramLink);
     } catch (error) {
       throw new Error("openPublicOrganogram failed: " + (error instanceof Error ? error.message : String(error)));
     }

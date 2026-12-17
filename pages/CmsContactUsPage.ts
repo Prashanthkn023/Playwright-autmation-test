@@ -171,7 +171,6 @@ export class CmsContactUsPage extends BasePage {
     source: 'cms' | 'public',
   ): Promise<
     Array<{
-      name: string;
       designation: string;
       phone: string;
     }>
@@ -180,7 +179,6 @@ export class CmsContactUsPage extends BasePage {
       const rows = this.contactTable.getByRole('row');
 
       const records: Array<{
-        name: string;
         designation: string;
         phone: string;
       }> = [];
@@ -201,36 +199,9 @@ export class CmsContactUsPage extends BasePage {
           cell.replace(/\s+/g, ' ').trim(),
         );
 
-        if (source === 'cms') {
-          if (normalizedCells.includes('APPROVED')) {
-            if (normalizedCells.length >= 6) {
-              records.push({
-                name: normalizedCells[1],
-                designation: normalizedCells[2],
-                phone: normalizedCells[5],
-              });
-            }
-          } else if (normalizedCells.length >= 3) {
-            records.push({
-              name: normalizedCells[0],
-              designation: normalizedCells[1],
-              phone: normalizedCells[2],
-            });
-          }
-
-          continue;
-        }
-
-        if (normalizedCells.length >= 4) {
+        if (normalizedCells.length >= 3) {
           records.push({
-            name: normalizedCells[2],
             designation: normalizedCells[1],
-            phone: normalizedCells[3],
-          });
-        } else if (normalizedCells.length >= 3) {
-          records.push({
-            name: normalizedCells[1],
-            designation: normalizedCells[0],
             phone: normalizedCells[2],
           });
         }

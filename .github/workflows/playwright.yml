@@ -1,36 +1,42 @@
+
 name: Playwright Tests
 
-"on":
-  # Run on push
+on:
+  # Run automatically when code is pushed to Prod
   push:
-    branches: [main, master]
+    branches:
+      - Prod
 
-  # Run on pull request
-  pull_request:
-    branches: [main, master]
-
-  # Run every day at 9:30 AM IST
-  # 9:30 AM IST = 04:00 UTC
+  # Run every day at 9:00 AM and 4:00 PM IST
+  # 9:00 AM IST = 03:30 UTC
+  # 4:00 PM IST = 10:30 UTC
   schedule:
-    - cron: "30 9 * * *"
+    - cron: "30 3,10 * * *"
 
-  # Allow manual execution
+  # Allow manual execution from GitHub Actions
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gctp-playwright-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   test:
-    name: Run Playwright Tests
+    name: Run GCTP Playwright Tests
+    runs-on: windows-latest
     timeout-minutes: 60
 
-    # GitHub-hosted runner
-    runs-on: ubuntu-latest
-
     env:
-      # GitHub Variables
+      # GitHub Repository Variables
       BASE_URL: ${{ vars.BASE_URL }}
       GCTP_BASE_URL: ${{ vars.GCTP_BASE_URL }}
       CMS_MODULE_URL: ${{ vars.CMS_MODULE_URL }}
       CMS_BASE_URL: ${{ vars.CMS_BASE_URL }}
+
+      CMS_Supervisor_url: ${{ vars.CMS_Supervisor_url }}
 
       GEMINI_AGENT: ${{ vars.GEMINI_AGENT }}
 
@@ -39,10 +45,15 @@ jobs:
       CAPTCHA_WAIT: ${{ vars.CAPTCHA_WAIT }}
       OTP_WAIT: ${{ vars.OTP_WAIT }}
 
-      # GitHub Secrets
+      # GitHub Repository Secrets
       CMS_USERNAME: ${{ secrets.CMS_USERNAME }}
       CMS_PASSWORD: ${{ secrets.CMS_PASSWORD }}
+
+      CMS_Supervisor_username: ${{ secrets.CMS_Supervisor_username }}
+      CMS_Supervisor_password: ${{ secrets.CMS_Supervisor_password }}
+
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 
       CI: "true"
 
@@ -76,117 +87,100 @@ jobs:
 
       # 6. Install Playwright Chromium
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
-      # 6.5. Network Diagnostics (TEMPORARY - for debugging ECONNREFUSED)
+      # 7. Network diagnostics
       - name: Network Diagnostics
-        shell: bash
+        shell: pwsh
+        continue-on-error: true
         run: |
-          set +e  # Allow commands to fail without exiting the script
+          Write-Host "===== GCTP NETWORK DIAGNOSTICS ====="
 
-          echo "=========================================="
-          echo "NETWORK DIAGNOSTICS FOR GCTP/CMS"
-          echo "=========================================="
-          echo ""
+          Write-Host "`nDNS: gctp.in"
+          Resolve-DnsName gctp.in -ErrorAction Continue
 
-          echo "=== 1. PROXY ENVIRONMENT VARIABLES ==="
-          env | grep -i proxy || echo "No proxy variables set"
-          echo ""
+          Write-Host "`nDNS: cms.gctp.in"
+          Resolve-DnsName cms.gctp.in -ErrorAction Continue
 
-          echo "=== 2. DNS RESOLUTION - gctp.in ==="
-          nslookup gctp.in 8.8.8.8 || echo "DNS resolution failed for gctp.in"
-          echo ""
+          Write-Host "`nHTTPS: gctp.in"
+          try {
+            $response = Invoke-WebRequest `
+              -Uri "https://gctp.in" `
+              -Method Head `
+              -TimeoutSec 30
+            Write-Host "Status: $($response.StatusCode)"
+          }
+          catch {
+            Write-Host "Connection failed: $_"
+          }
 
-          echo "=== 3. DNS RESOLUTION - cms.gctp.in ==="
-          nslookup cms.gctp.in 8.8.8.8 || echo "DNS resolution failed for cms.gctp.in"
-          echo ""
+          Write-Host "`nHTTPS: cms.gctp.in"
+          try {
+            $response = Invoke-WebRequest `
+              -Uri "https://cms.gctp.in" `
+              -Method Head `
+              -TimeoutSec 30
+            Write-Host "Status: $($response.StatusCode)"
+          }
+          catch {
+            Write-Host "Connection failed: $_"
+          }
 
-          echo "=== 4. HTTPS HEAD REQUEST - gctp.in ==="
-          curl -I --connect-timeout 10 --max-time 30 https://gctp.in 2>&1 || echo "HTTPS connection failed to gctp.in"
-          echo ""
+          Write-Host "`n===== DIAGNOSTICS COMPLETE ====="
 
-          echo "=== 5. HTTPS HEAD REQUEST - cms.gctp.in ==="
-          curl -I --connect-timeout 10 --max-time 30 https://cms.gctp.in 2>&1 || echo "HTTPS connection failed to cms.gctp.in"
-          echo ""
-
-          echo "=== 6. HTTPS HEAD REQUEST - CMS API (home-page) ==="
-          curl -I --connect-timeout 10 --max-time 30 \
-            -H "Accept: application/json" \
-            'https://cms.gctp.in/api/fusion-cms-web-backend/home-page?approvalStatus=all' 2>&1 \
-            || echo "HTTPS connection failed to CMS API"
-          echo ""
-
-          echo "=== 7. HTTPS HEAD REQUEST - GCTP API (home-page) ==="
-          curl -I --connect-timeout 10 --max-time 30 \
-            -H "Accept: application/json" \
-            'https://gctp.in/api/fusion-public-facing-web-backend/home-page' 2>&1 \
-            || echo "HTTPS connection failed to GCTP API"
-          echo ""
-
-          echo "=== 8. VERBOSE HTTPS CONNECTION - cms.gctp.in ==="
-          (curl -v --connect-timeout 10 --max-time 30 https://cms.gctp.in 2>&1 | head -50) || echo "Verbose curl failed or timed out"
-          echo ""
-
-          echo "=== 9. TCP CONNECTIVITY TEST - cms.gctp.in:443 ==="
-          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/cms.gctp.in/443' && echo "TCP connection successful" || echo "TCP connection failed (ECONNREFUSED or timeout)"
-          echo ""
-
-          echo "=== 10. TCP CONNECTIVITY TEST - gctp.in:443 ==="
-          timeout 10 bash -c 'cat < /dev/null > /dev/tcp/gctp.in/443' && echo "TCP connection successful" || echo "TCP connection failed (ECONNREFUSED or timeout)"
-          echo ""
-
-          echo "=== 11. GITHUB RUNNER PUBLIC IP ==="
-          curl -s --connect-timeout 10 --max-time 15 https://api.ipify.org || echo "Cannot determine public IP"
-          echo ""
-
-          echo "=========================================="
-          echo "DIAGNOSTICS COMPLETE"
-          echo "=========================================="
-
-          exit 0  # Always exit successfully to not block the workflow
-
-      # 7. Clean previous reports
+      # 8. Clean previous reports
       - name: Clean Previous Reports
-        shell: bash
+        shell: pwsh
         run: |
-          rm -rf allure-results
-          rm -rf allure-report
-          rm -rf test-results
-          rm -rf playwright-report
-          rm -rf tests/bug-reports
+          $folders = @(
+            "allure-results",
+            "allure-report",
+            "test-results",
+            "playwright-report",
+            "tests/bug-reports"
+          )
 
-          mkdir -p allure-results
-          mkdir -p tests/bug-reports
+          foreach ($folder in $folders) {
+            if (Test-Path $folder) {
+              Remove-Item $folder -Recurse -Force
+            }
+          }
 
-          echo "Previous reports cleared successfully."
+          New-Item -ItemType Directory -Force -Path "allure-results"
+          New-Item -ItemType Directory -Force -Path "tests/bug-reports"
 
-      # 8. Run Playwright tests
+          Write-Host "Previous reports cleared."
+
+      # 9. Run Playwright tests
       # Excludes tests tagged @manual
       - name: Run Playwright Tests
         run: npx playwright test --grep-invert "@manual"
 
-      # 9. Generate Allure HTML report
+      # 10. Generate Allure HTML report
       - name: Generate Allure HTML Report
         if: always()
-        shell: bash
+        shell: pwsh
         run: |
-          if [ -d "allure-results" ] && \
-             [ "$(find allure-results -type f | wc -l)" -gt 0 ]; then
+          if ((Test-Path "allure-results") -and
+              (Get-ChildItem "allure-results" -File -Recurse | Measure-Object).Count -gt 0) {
 
-            echo "Generating Allure report..."
+            Write-Host "Generating Allure report..."
 
-            npx --yes allure-commandline@2.34.1 generate \
-              allure-results \
-              --clean \
+            npx --yes allure-commandline@2.46.0 generate `
+              allure-results `
+              --clean `
               -o allure-report
 
-            echo "Allure report generated successfully."
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Allure report generation failed."
+              exit 1
+            }
+          }
+          else {
+            Write-Host "No Allure results found."
+          }
 
-          else
-            echo "No Allure results found."
-          fi
-
-      # 10. Upload Allure raw results
+      # 11. Upload Allure raw results
       - name: Upload Allure Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -196,7 +190,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 11. Upload Allure HTML report
+      # 12. Upload Allure HTML report
       - name: Upload Allure HTML Report
         if: always()
         uses: actions/upload-artifact@v4
@@ -206,7 +200,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 12. Upload Playwright HTML report
+      # 13. Upload Playwright HTML report
       - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4
@@ -216,7 +210,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 13. Upload test results
+      # 14. Upload JUnit test results
       - name: Upload Test Results
         if: always()
         uses: actions/upload-artifact@v4
@@ -226,7 +220,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 14. Upload Excel Bug Report
+      # 15. Upload Excel Bug Report
       - name: Upload Excel Bug Report
         if: always()
         uses: actions/upload-artifact@v4
