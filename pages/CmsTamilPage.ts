@@ -38,10 +38,11 @@ export class CmsTamilPage extends BasePage {
           if (await tamilCombo.isVisible().catch(() => false)) {
             break;
           }
-          const englishCombo = this.page.getByRole('combobox', { name: 'English' });
+          await expect(this.page.locator('.flash-popup-overlay')).toBeHidden({ timeout: 5000 }).catch(() => undefined);
+          const englishCombo = this.page.locator('#language-select').or(this.page.getByRole('combobox', { name: 'English' }));
           await expect(englishCombo).toBeVisible({ timeout: 10000 });
           await englishCombo.click();
-          const tamilOption = this.page.getByRole('option', { name: 'தமிழ்' });
+          const tamilOption = this.page.getByRole('option', { name: 'தமிழ்' }).or(this.page.locator('[role="option"], li').filter({ hasText: 'தமிழ்' }).first());
           await expect(tamilOption).toBeVisible({ timeout: 5000 });
           await tamilOption.click();
           await expect(tamilCombo).toBeVisible({ timeout: 15000 });
