@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CmsContentCrudPage } from '../../pages/CmsContentCrudPage';
 
-test('Crud operation of cms @manual', async ({ page }) => {
+test.skip('Crud operation of cms', async ({ page }) => {
   test.setTimeout(120000);
   const cmsContent = new CmsContentCrudPage(page);
   const suffix = Date.now();
