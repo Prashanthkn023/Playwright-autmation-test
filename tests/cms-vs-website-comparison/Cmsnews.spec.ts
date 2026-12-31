@@ -31,6 +31,35 @@ const normalizeTitle = (
   return normalizeComparisonValue(value).toLowerCase();
 };
 
+const isMatchingComparisonValue = (
+  field: 'title' | 'image' | 'detailTitle' | 'detailBody' | 'detailImage',
+  cmsValue: string,
+  publicValue: string
+): boolean => {
+  if (cmsValue === publicValue) {
+    return true;
+  }
+
+  if (field !== 'detailBody') {
+    return false;
+  }
+
+  const ellipsisSuffix =
+    publicValue.endsWith('...') ? '...' :
+      publicValue.endsWith('…') ? '…' :
+        '';
+
+  if (!ellipsisSuffix) {
+    return false;
+  }
+
+  const publicPrefix =
+    publicValue.slice(0, -ellipsisSuffix.length).trimEnd();
+
+  return publicPrefix.length > 0 &&
+    cmsValue.startsWith(publicPrefix);
+};
+
 // ============================================================
 // COMPARE CMS NEWS WITH PUBLIC NEWS
 // ============================================================
@@ -121,7 +150,11 @@ const getComparisonDifferences = (
           publicRecord[field]
         );
 
-      if (cmsValue !== publicValue) {
+      if (!isMatchingComparisonValue(
+        field,
+        cmsValue,
+        publicValue
+      )) {
         differences.push(
           `Title="${cmsRecord.title}" ${field}: CMS="${cmsRecord[field]}"; public="${publicRecord[field]}"`
         );
